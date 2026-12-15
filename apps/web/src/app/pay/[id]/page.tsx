@@ -430,13 +430,13 @@ export default function PayLinkPage() {
           </div>
 
           <div className="lg:col-span-7 card-elevated rounded-[26px] p-7 sm:p-8 space-y-6">
-            <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-slate-100 border border-slate-200">
+            <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-[#ECEAE3] border border-stone-300/70">
               <button
                 type="button"
                 onClick={() => setTab("instant")}
                 className={`py-3 px-4 rounded-full text-sm sm:text-[15px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   tab === "instant"
-                    ? "bg-white text-slate-950 shadow-sm"
+                    ? "bg-[#FAF9F5] text-slate-950 shadow-sm"
                     : "text-slate-600 hover:text-slate-950"
                 }`}
               >
@@ -448,7 +448,7 @@ export default function PayLinkPage() {
                 onClick={() => setTab("wallet")}
                 className={`py-3 px-4 rounded-full text-sm sm:text-[15px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   tab === "wallet"
-                    ? "bg-white text-slate-950 shadow-sm"
+                    ? "bg-[#FAF9F5] text-slate-950 shadow-sm"
                     : "text-slate-600 hover:text-slate-950"
                 }`}
               >
@@ -485,7 +485,7 @@ export default function PayLinkPage() {
 
             {tab === "instant" ? (
               <div className="space-y-5">
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-[15px] text-slate-800 flex items-center gap-3">
+                <div className="box-inset rounded-2xl p-4 text-[15px] text-slate-800 flex items-center gap-3">
                   <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0" />
                   <span>
                     <strong className="text-slate-950">No memo needed.</strong>{" "}

@@ -44,7 +44,7 @@ export function Navbar() {
       className={`sticky top-0 z-40 transition-colors backdrop-blur-xl border-b ${
         isDarkHeader
           ? "bg-[#080C16]/92 border-white/12 text-white"
-          : "bg-white/92 border-slate-200 text-slate-950"
+          : "bg-[#FAF9F5]/92 border-stone-300/70 text-slate-950"
       }`}
     >
       <div className="max-w-6xl mx-auto px-6 sm:px-8 h-24 flex items-center justify-between gap-6">
@@ -98,7 +98,7 @@ export function Navbar() {
           className={`hidden lg:flex items-center gap-1.5 p-1.5 rounded-full border ${
             isDarkHeader
               ? "bg-white/[0.06] border-white/12"
-              : "bg-slate-100 border-slate-200"
+              : "bg-[#ECEAE3] border-stone-300/70"
           }`}
         >
           {NAV_LINKS.map((item) => {
@@ -115,11 +115,11 @@ export function Navbar() {
                 className={`px-5 py-2.5 rounded-full text-[15px] font-semibold transition-all ${
                   active
                     ? isDarkHeader
-                      ? "bg-white text-slate-950 shadow-sm"
-                      : "bg-slate-950 text-white shadow-sm"
+                      ? "bg-[#FAF9F5] text-slate-950 shadow-sm"
+                      : "bg-slate-950 text-[#FAF9F5] shadow-sm"
                     : isDarkHeader
                     ? "text-slate-200 hover:text-white hover:bg-white/[0.08]"
-                    : "text-slate-700 hover:text-slate-950 hover:bg-white"
+                    : "text-slate-700 hover:text-slate-950 hover:bg-[#FAF9F5]"
                 }`}
               >
                 {item.label}

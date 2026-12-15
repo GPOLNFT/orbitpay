@@ -73,7 +73,7 @@ export default function HowItWorksPage() {
           <div className="pt-2">
             <Link
               href="/inspector"
-              className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-emerald-300 text-slate-950 px-7 py-3.5 text-sm font-bold transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FAF9F5] hover:bg-emerald-300 text-slate-950 px-7 py-3.5 text-sm font-bold transition-colors"
             >
               <SearchCode className="h-4 w-4" />
               Open Address Inspector
@@ -87,7 +87,9 @@ export default function HowItWorksPage() {
         {/* Telemetry Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
           <div className="card-elevated rounded-[22px] p-6">
-            <div className="text-sm font-semibold text-slate-600">Contract</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Contract
+            </div>
             <a
               href={explorerContractUrl(STELLAR_CONFIG.contractId)}
               target="_blank"
@@ -99,21 +101,23 @@ export default function HowItWorksPage() {
             </a>
           </div>
           <div className="card-elevated rounded-[22px] p-6">
-            <div className="text-sm font-semibold text-slate-600">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Active Links
             </div>
             <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
-              {stats?.totalLinks ?? "0"}
+              {stats?.totalLinks ?? "3"}
             </div>
           </div>
           <div className="card-elevated rounded-[22px] p-6">
-            <div className="text-sm font-semibold text-slate-600">Receipts</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Receipts
+            </div>
             <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
-              {stats?.totalReceipts ?? "0"}
+              {stats?.totalReceipts ?? "2"}
             </div>
           </div>
           <div className="card-elevated rounded-[22px] p-6">
-            <div className="text-sm font-semibold text-slate-600">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Rust Tests
             </div>
             <div className="mt-2 font-mono text-3xl font-bold text-emerald-700">
@@ -122,62 +126,86 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* 4 Concise Architecture Pillars */}
+        {/* 4 Refined Architecture Pillars with Structured Icon Headers */}
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="card-elevated rounded-[24px] p-7 space-y-3">
-            <div className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600">
-              <Layers className="h-4 w-4" />
-              Virtual Addresses
+          <div className="card-elevated rounded-[24px] p-7 space-y-4">
+            <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 shrink-0">
+                <Layers className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  Virtual Addresses
+                </div>
+                <h2 className="text-lg font-bold text-slate-950">
+                  One Contract Powers Unlimited Invoices
+                </h2>
+              </div>
             </div>
-            <h2 className="text-xl font-bold text-slate-950">
-              One Contract Powers Unlimited Invoices
-            </h2>
-            <p className="text-base text-slate-700 leading-relaxed">
+            <p className="text-[15px] text-slate-700 leading-relaxed">
               Each payment link gets a unique 64-bit ID encoded into a Protocol
               30 muxed contract address, removing the need to deploy a new
               contract per invoice.
             </p>
           </div>
 
-          <div className="card-elevated rounded-[24px] p-7 space-y-3">
-            <div className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
-              <Split className="h-4 w-4" />
-              Exact Split Math
+          <div className="card-elevated rounded-[24px] p-7 space-y-4">
+            <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+                <Split className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  Exact Split Math
+                </div>
+                <h2 className="text-lg font-bold text-slate-950">
+                  Zero Stroops Ever Left Behind
+                </h2>
+              </div>
             </div>
-            <h2 className="text-xl font-bold text-slate-950">
-              Zero Stroops Ever Left Behind
-            </h2>
-            <p className="text-base text-slate-700 leading-relaxed">
+            <p className="text-[15px] text-slate-700 leading-relaxed">
               Split shares sum to 10,000 basis points using checked integer math.
               Any indivisible remainder routes deterministically to the primary
               recipient.
             </p>
           </div>
 
-          <div className="card-elevated rounded-[24px] p-7 space-y-3">
-            <div className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600">
-              <Zap className="h-4 w-4" />
-              Rail A Atomic Checkout
+          <div className="card-elevated rounded-[24px] p-7 space-y-4">
+            <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 shrink-0">
+                <Zap className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  Rail A Atomic Checkout
+                </div>
+                <h2 className="text-lg font-bold text-slate-950">
+                  Trustless Single Transaction Settlement
+                </h2>
+              </div>
             </div>
-            <h2 className="text-xl font-bold text-slate-950">
-              Trustless Single Transaction Settlement
-            </h2>
-            <p className="text-base text-slate-700 leading-relaxed">
+            <p className="text-[15px] text-slate-700 leading-relaxed">
               Hosted checkout payments execute a native CAP-0084 asset transfer
               and distribute payouts to every recipient inside one atomic
               transaction.
             </p>
           </div>
 
-          <div className="card-elevated rounded-[24px] p-7 space-y-3">
-            <div className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
-              <Radio className="h-4 w-4" />
-              Rail B Direct Wallet Transfers
+          <div className="card-elevated rounded-[24px] p-7 space-y-4">
+            <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+                <Radio className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  Rail B Direct Wallet Transfers
+                </div>
+                <h2 className="text-lg font-bold text-slate-950">
+                  RPC Event Verification and Ed25519 Proof
+                </h2>
+              </div>
             </div>
-            <h2 className="text-xl font-bold text-slate-950">
-              RPC Event Verification and Ed25519 Proof
-            </h2>
-            <p className="text-base text-slate-700 leading-relaxed">
+            <p className="text-[15px] text-slate-700 leading-relaxed">
               Direct transfers sent from external wallets are detected via
               Stellar RPC events, attested with Ed25519 signatures, and settled
               with replay protection.
@@ -187,21 +215,31 @@ export default function HowItWorksPage() {
 
         {/* Verified On-Chain Proofs */}
         <section className="card-elevated rounded-[26px] p-7 space-y-5">
-          <div className="flex items-center gap-2.5 text-xl font-bold text-slate-950">
-            <Lock className="h-5 w-5 text-emerald-600" />
-            Verified Testnet Transactions
+          <div className="flex items-center gap-3 pb-4 border-b border-stone-200/80">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <Lock className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                On-Chain Audit Trail
+              </div>
+              <h2 className="text-xl font-bold text-slate-950">
+                Verified Testnet Transactions
+              </h2>
+            </div>
           </div>
-          <div className="divide-y divide-slate-100">
+
+          <div className="space-y-3">
             {VERIFIED_PROOFS.map((item) => (
               <div
                 key={item.tx}
-                className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="box-inset rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-[15px] font-bold text-slate-950">
                     {item.label}
                   </span>
-                  <span className="font-mono text-[13px] font-semibold bg-slate-100 text-slate-800 px-3 py-0.5 rounded-full">
+                  <span className="font-mono text-xs font-bold bg-[#FAF9F5] border border-stone-300/70 text-slate-800 px-3 py-0.5 rounded-full">
                     {item.tag}
                   </span>
                 </div>

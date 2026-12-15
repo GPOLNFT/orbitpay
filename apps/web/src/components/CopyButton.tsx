@@ -31,7 +31,7 @@ export function CopyButton({
       className={`inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl border transition-colors cursor-pointer ${
         copied
           ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-          : "border-slate-300 bg-white hover:bg-slate-50 text-slate-800"
+          : "border-stone-300 bg-[#FAF9F5] hover:bg-[#EFECE4] text-slate-800"
       } ${className}`}
     >
       {copied ? (

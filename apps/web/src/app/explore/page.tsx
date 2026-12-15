@@ -68,7 +68,7 @@ export default function ExplorePage() {
         <div className="flex items-center gap-3">
           <Link
             href="/how-it-works"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 px-5 py-2.5 text-sm font-bold text-slate-800 transition-colors"
+            className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-[#FAF9F5] hover:border-slate-950 px-5 py-2.5 text-sm font-bold text-slate-800 transition-colors"
           >
             <BookOpen className="h-4 w-4 text-indigo-600" />
             Methodology

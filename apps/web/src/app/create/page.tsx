@@ -232,21 +232,21 @@ export default function CreateLinkPage() {
           <button
             type="button"
             onClick={() => applyPreset("freelancer")}
-            className="text-sm font-semibold px-4 py-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
+            className="text-sm font-semibold px-4 py-2 rounded-full border border-stone-300 bg-[#FAF9F5] hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
           >
             Freelancer 80/20
           </button>
           <button
             type="button"
             onClick={() => applyPreset("agency")}
-            className="text-sm font-semibold px-4 py-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
+            className="text-sm font-semibold px-4 py-2 rounded-full border border-stone-300 bg-[#FAF9F5] hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
           >
             Agency 60/25/15
           </button>
           <button
             type="button"
             onClick={() => applyPreset("dao")}
-            className="text-sm font-semibold px-4 py-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
+            className="text-sm font-semibold px-4 py-2 rounded-full border border-stone-300 bg-[#FAF9F5] hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
           >
             Team Tip Jar
           </button>
@@ -558,7 +558,7 @@ export default function CreateLinkPage() {
                 </div>
               </div>
 
-              <div className="p-7 space-y-5 bg-white">
+              <div className="p-7 space-y-5 bg-[#FAF9F5]">
                 <SplitFlowBar
                   splits={parsedSplits}
                   amountStroops={
@@ -566,7 +566,7 @@ export default function CreateLinkPage() {
                   }
                 />
 
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center gap-3 text-sm text-slate-800 font-medium">
+                <div className="box-inset rounded-xl p-4 flex items-center gap-3 text-sm text-slate-800 font-medium">
                   <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0" />
                   <span>Zero memos required and instant automatic splits</span>
                 </div>
