@@ -148,7 +148,7 @@ export default function CreateLinkPage() {
     setError(null);
 
     if (!title.trim() || title.trim().length > 64) {
-      setError("Please enter a title (1–64 characters).");
+      setError("Please enter a title between 1 and 64 characters.");
       return;
     }
     if (totalBps !== 10000) {
@@ -217,39 +217,36 @@ export default function CreateLinkPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-stone-950">
-            Create a{" "}
-            <span className="font-editorial italic font-normal text-indigo-600 text-[38px] sm:text-[46px]">
-              payment link
-            </span>
+    <div className="max-w-6xl mx-auto px-6 sm:px-8 py-12 text-left">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
+        <div className="space-y-1.5">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
+            Create a payment link
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
-            Set your amount and split percentages — zero memos required.
+          <p className="text-base text-slate-600">
+            Set the amount and revenue split percentages — no memos ever required.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => applyPreset("freelancer")}
-            className="text-xs font-semibold px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:border-stone-900 transition-colors cursor-pointer"
+            className="text-sm font-semibold px-4 py-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
           >
             Freelancer 80/20
           </button>
           <button
             type="button"
             onClick={() => applyPreset("agency")}
-            className="text-xs font-semibold px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:border-stone-900 transition-colors cursor-pointer"
+            className="text-sm font-semibold px-4 py-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
           >
             Agency 60/25/15
           </button>
           <button
             type="button"
             onClick={() => applyPreset("dao")}
-            className="text-xs font-semibold px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:border-stone-900 transition-colors cursor-pointer"
+            className="text-sm font-semibold px-4 py-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 text-slate-800 transition-colors cursor-pointer"
           >
             Team Tip Jar
           </button>
@@ -257,27 +254,27 @@ export default function CreateLinkPage() {
       </div>
 
       {created ? (
-        <div className="card-elevated rounded-[32px] p-7 sm:p-9 max-w-2xl mx-auto space-y-6 border-emerald-200">
-          <div className="flex items-start gap-3.5">
+        <div className="card-elevated rounded-[28px] p-8 max-w-2xl space-y-6 border-emerald-200 text-left">
+          <div className="flex items-start gap-4">
             <div className="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Link Live
+              <div className="text-sm font-bold uppercase tracking-wider text-emerald-700">
+                Payment Link Live
               </div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-stone-950 mt-0.5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mt-0.5">
                 {title}
               </h2>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-medium text-stone-500">
+              <div className="text-sm font-medium text-slate-600">
                 Shareable Checkout URL
               </div>
-              <div className="font-mono text-sm font-bold text-stone-950 truncate mt-0.5">
+              <div className="font-mono text-sm font-bold text-slate-950 truncate mt-1">
                 {typeof window !== "undefined"
                   ? `${window.location.origin}/pay/${created.muxedId}`
                   : `/pay/${created.muxedId}`}
@@ -296,7 +293,7 @@ export default function CreateLinkPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/pay/${created.muxedId}`}
-              className="inline-flex items-center gap-2 rounded-full bg-slate-950 hover:bg-indigo-600 text-white px-6 py-3 text-sm font-bold transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-slate-950 hover:bg-indigo-600 text-white px-6 py-3 text-[15px] font-bold transition-colors"
             >
               Open Checkout
               <ArrowRight className="h-4 w-4" />
@@ -304,20 +301,20 @@ export default function CreateLinkPage() {
             <button
               type="button"
               onClick={() => setCreated(null)}
-              className="text-sm font-semibold text-stone-500 hover:text-stone-950 px-3 py-2 cursor-pointer"
+              className="text-[15px] font-semibold text-slate-600 hover:text-slate-950 px-4 py-2 cursor-pointer"
             >
               Create Another
             </button>
           </div>
 
-          <div className="pt-3 border-t border-stone-100">
+          <div className="pt-4 border-t border-slate-200">
             <button
               type="button"
               onClick={() => setShowTech((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 cursor-pointer"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950 cursor-pointer"
             >
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${
+                className={`h-4 w-4 transition-transform ${
                   showTech ? "rotate-180" : ""
                 }`}
               />
@@ -325,12 +322,12 @@ export default function CreateLinkPage() {
             </button>
 
             {showTech && (
-              <div className="mt-3 code-surface rounded-2xl p-4 space-y-2 text-xs">
+              <div className="mt-3 code-surface rounded-2xl p-4 space-y-2.5 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">CAP-0084 #{created.muxedId}</span>
+                  <span className="text-slate-300">CAP-0084 #{created.muxedId}</span>
                   <CopyButton value={created.wAddress} label="Copy W…" />
                 </div>
-                <div className="font-mono text-emerald-300 break-all">
+                <div className="font-mono text-xs text-emerald-300 break-all">
                   {created.wAddress}
                 </div>
                 <div className="pt-2 border-t border-slate-800 flex justify-end">
@@ -338,9 +335,9 @@ export default function CreateLinkPage() {
                     href={explorerTxUrl(created.txHash)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-indigo-300 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-indigo-300 hover:underline text-sm"
                   >
-                    Stellar Expert <ExternalLink className="h-3 w-3" />
+                    Stellar Expert <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
               </div>
@@ -352,12 +349,12 @@ export default function CreateLinkPage() {
           {/* Form */}
           <form
             onSubmit={handlePublish}
-            className="lg:col-span-7 card-elevated rounded-[28px] p-6 sm:p-8 space-y-6"
+            className="lg:col-span-7 card-elevated rounded-[26px] p-7 sm:p-8 space-y-6"
           >
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Title
+                <label className="block text-sm font-bold text-slate-800 mb-2">
+                  Payment Title
                 </label>
                 <input
                   type="text"
@@ -365,16 +362,16 @@ export default function CreateLinkPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Website Design Invoice #42"
-                  className="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] font-medium text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                    Type
+                  <label className="block text-sm font-bold text-slate-800 mb-2">
+                    Link Type
                   </label>
-                  <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-stone-100">
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-slate-100 border border-slate-200">
                     {(["ReusableLink", "SingleInvoice"] as const).map((m) => (
                       <button
                         key={m}
@@ -383,10 +380,10 @@ export default function CreateLinkPage() {
                           setMode(m);
                           if (m === "SingleInvoice") setOpenAmount(false);
                         }}
-                        className={`py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                        className={`py-2.5 px-3 rounded-full text-sm font-bold transition-all cursor-pointer ${
                           mode === m
-                            ? "bg-white text-stone-950 shadow-xs"
-                            : "text-stone-500 hover:text-stone-900"
+                            ? "bg-white text-slate-950 shadow-xs"
+                            : "text-slate-600 hover:text-slate-950"
                         }`}
                       >
                         {m === "ReusableLink" ? "Reusable" : "One-Time"}
@@ -396,13 +393,13 @@ export default function CreateLinkPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                    Expiry
+                  <label className="block text-sm font-bold text-slate-800 mb-2">
+                    Expiration
                   </label>
                   <select
                     value={expiryHours}
                     onChange={(e) => setExpiryHours(e.target.value)}
-                    className="w-full rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
                   >
                     <option value="0">Never expires</option>
                     <option value="24">24 hours</option>
@@ -413,17 +410,17 @@ export default function CreateLinkPage() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-stone-700">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-sm font-bold text-slate-800">
                     Amount (XLM)
                   </label>
                   {mode === "ReusableLink" && (
-                    <label className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 cursor-pointer">
+                    <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={openAmount}
                         onChange={(e) => setOpenAmount(e.target.checked)}
-                        className="rounded border-stone-300 text-indigo-600"
+                        className="h-4 w-4 rounded border-slate-300 text-indigo-600"
                       />
                       Open amount
                     </label>
@@ -435,19 +432,19 @@ export default function CreateLinkPage() {
                   value={mode === "ReusableLink" && openAmount ? "" : amountInput}
                   onChange={(e) => setAmountInput(e.target.value)}
                   placeholder={openAmount ? "Payer chooses amount" : "25"}
-                  className="w-full rounded-2xl border border-stone-200 bg-white disabled:bg-stone-50 disabled:text-stone-400 px-4 py-3 text-base font-mono font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+                  className="w-full rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400 px-4 py-3 text-base font-mono font-bold text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
                 />
               </div>
             </div>
 
             {/* Split Rules */}
-            <div className="pt-5 border-t border-stone-100 space-y-3">
+            <div className="pt-5 border-t border-slate-200 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-stone-950">
+                <h2 className="text-base font-bold text-slate-950">
                   Revenue Split
                 </h2>
                 <span
-                  className={`font-mono text-xs font-bold px-3 py-1 rounded-full tabular-nums ${
+                  className={`font-mono text-sm font-bold px-3.5 py-1 rounded-full tabular-nums ${
                     totalBps === 10000
                       ? "bg-emerald-50 text-emerald-700"
                       : "bg-rose-50 text-rose-700"
@@ -457,11 +454,11 @@ export default function CreateLinkPage() {
                 </span>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {splits.map((row, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-12 gap-2 items-center p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80"
+                    className="grid grid-cols-12 gap-2.5 items-center p-3 rounded-2xl bg-slate-50 border border-slate-200"
                   >
                     <input
                       type="text"
@@ -469,7 +466,7 @@ export default function CreateLinkPage() {
                       value={row.label}
                       onChange={(e) => updateSplit(idx, { label: e.target.value })}
                       placeholder="Label"
-                      className="col-span-12 sm:col-span-3 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-900"
+                      className="col-span-12 sm:col-span-3 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-950"
                     />
                     <input
                       type="text"
@@ -478,7 +475,7 @@ export default function CreateLinkPage() {
                         updateSplit(idx, { recipient: e.target.value })
                       }
                       placeholder="Stellar address (G...)"
-                      className="col-span-9 sm:col-span-6 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-mono text-stone-700"
+                      className="col-span-9 sm:col-span-6 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-[13px] font-mono text-slate-800"
                     />
                     <div className="col-span-2 sm:col-span-2 relative">
                       <input
@@ -490,9 +487,9 @@ export default function CreateLinkPage() {
                         onChange={(e) =>
                           updateSplit(idx, { percent: e.target.value })
                         }
-                        className="w-full rounded-xl border border-stone-200 bg-white pl-2 pr-5 py-2 text-xs font-mono font-bold text-right text-stone-950"
+                        className="w-full rounded-xl border border-slate-300 bg-white pl-2 pr-6 py-2.5 text-sm font-mono font-bold text-right text-slate-950"
                       />
-                      <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-stone-400">
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
                         %
                       </span>
                     </div>
@@ -501,9 +498,9 @@ export default function CreateLinkPage() {
                         type="button"
                         disabled={splits.length <= 1}
                         onClick={() => removeSplitRow(idx)}
-                        className="p-1.5 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer"
+                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -514,16 +511,16 @@ export default function CreateLinkPage() {
                 <button
                   type="button"
                   onClick={addSplitRow}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" />
                   Add Recipient
                 </button>
               )}
             </div>
 
             {error && (
-              <div className="rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-3">
+              <div className="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm px-4 py-3">
                 {error}
               </div>
             )}
@@ -531,7 +528,7 @@ export default function CreateLinkPage() {
             <button
               type="submit"
               disabled={submitting || totalBps !== 10000}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-slate-950 hover:bg-indigo-600 disabled:opacity-50 text-white py-4 px-6 text-sm font-bold shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-slate-950 hover:bg-indigo-600 disabled:opacity-50 text-white py-4 px-6 text-[15px] font-bold shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] transition-all cursor-pointer"
             >
               <Sparkles className="h-4 w-4 text-emerald-300" />
               {submitting
@@ -542,19 +539,19 @@ export default function CreateLinkPage() {
             </button>
           </form>
 
-          {/* Luxury Obsidian-Topped Live Checkout Preview */}
+          {/* Live Checkout Preview */}
           <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <div className="card-elevated rounded-[28px] overflow-hidden">
-              <div className="obsidian-hero text-white p-6 space-y-3">
+            <div className="card-elevated rounded-[26px] overflow-hidden text-left">
+              <div className="obsidian-hero text-white p-7 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+                  <span className="text-[13px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">
                     Live Preview
                   </span>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">
+                  <span className="text-[13px] font-semibold px-3 py-0.5 rounded-full bg-white/12 text-slate-100">
                     {mode === "ReusableLink" ? "Reusable" : "One-Time"}
                   </span>
                 </div>
-                <div className="text-xl font-bold tracking-tight">
+                <div className="text-2xl font-bold tracking-tight">
                   {title || "Untitled Payment"}
                 </div>
                 <div className="font-mono text-3xl font-bold tabular-nums">
@@ -564,7 +561,7 @@ export default function CreateLinkPage() {
                 </div>
               </div>
 
-              <div className="p-6 space-y-5 bg-white">
+              <div className="p-7 space-y-5 bg-white">
                 <SplitFlowBar
                   splits={parsedSplits}
                   amountStroops={
@@ -572,8 +569,8 @@ export default function CreateLinkPage() {
                   }
                 />
 
-                <div className="rounded-2xl bg-stone-50 border border-stone-200/80 p-3.5 flex items-center gap-2.5 text-xs text-stone-600">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center gap-3 text-sm text-slate-700 font-medium">
+                  <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0" />
                   <span>Unique memo-less link · splits instantly</span>
                 </div>
               </div>

@@ -38,64 +38,60 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="pb-8">
-      {/* FLAGSHIP FROSTED OBSIDIAN HERO */}
+    <div className="pb-12">
+      {/* FLAGSHIP OBSIDIAN HERO */}
       <section className="obsidian-hero text-white relative overflow-hidden border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-20 sm:pt-20 sm:pb-24">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Left Editorial Pitch */}
-            <div className="lg:col-span-6 space-y-7">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] border border-white/12 px-3.5 py-1.5 text-xs font-medium text-slate-200">
+        <div className="max-w-6xl mx-auto px-6 sm:px-8 pt-16 pb-20 sm:pt-20 sm:pb-24">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            {/* Left Aligned Hero Column */}
+            <div className="lg:col-span-6 space-y-7 text-left">
+              <div className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.07] border border-white/15 px-4 py-1.5 text-sm font-medium text-slate-200">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                Live on Stellar Testnet · Instant 1-Click Demo
+                Live on Stellar Testnet
               </div>
 
-              <h1 className="text-[46px] sm:text-[60px] lg:text-[64px] font-extrabold tracking-[-0.035em] leading-[1.02] text-white">
+              <h1 className="text-[44px] sm:text-[56px] font-extrabold tracking-[-0.03em] leading-[1.06] text-white">
                 One link.
                 <br />
                 Zero memos.
                 <br />
-                <span className="font-editorial italic font-normal text-[54px] sm:text-[70px] lg:text-[74px] text-emerald-300 tracking-[-0.01em] leading-[0.95] inline-block mt-1">
-                  Instant splits.
-                </span>
+                <span className="text-emerald-400">Instant splits.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-lg">
-                Send one clean payment link for any invoice — your client never
-                types a memo, and every payout splits across your team the
-                second it arrives.
+              <p className="text-lg text-slate-200 leading-relaxed max-w-xl">
+                Send one payment link for any invoice — your client never types
+                a memo, and incoming funds split across your team automatically.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="/create"
-                  className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-emerald-300 text-slate-950 px-7 py-3.5 text-sm font-bold shadow-[0_12px_32px_-8px_rgba(255,255,255,0.3)] transition-all"
+                  className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-emerald-300 text-slate-950 px-7 py-3.5 text-[15px] font-bold shadow-[0_12px_32px_-8px_rgba(255,255,255,0.3)] transition-all"
                 >
                   Create Payment Link
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/pay/100001"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] text-white px-6 py-3.5 text-sm font-semibold transition-all"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.07] hover:bg-white/[0.14] text-white px-7 py-3.5 text-[15px] font-semibold transition-all"
                 >
                   <Sparkles className="h-4 w-4 text-emerald-300" />
                   Try Live Checkout
                 </Link>
               </div>
 
-              {/* Minimal Live Proof Counter */}
-              <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-slate-400 border-t border-white/10">
+              <div className="pt-5 flex flex-wrap items-center gap-8 text-sm text-slate-300 border-t border-white/12">
                 <div>
-                  <span className="font-mono text-base font-bold text-white tabular-nums mr-1.5">
+                  <span className="font-mono text-lg font-bold text-white tabular-nums mr-2">
                     {loading ? "—" : stats?.totalLinks ?? 0}
                   </span>
                   live payment links
                 </div>
                 <div>
-                  <span className="font-mono text-base font-bold text-emerald-300 tabular-nums mr-1.5">
+                  <span className="font-mono text-lg font-bold text-emerald-400 tabular-nums mr-2">
                     {loading ? "—" : stats?.totalReceipts ?? 0}
                   </span>
-                  instant splits settled
+                  splits settled
                 </div>
               </div>
             </div>
@@ -108,96 +104,96 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* VISUAL BEFORE / AFTER — ZERO WALLS OF TEXT */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-8 mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-stone-950">
-            Why teams switch to{" "}
-            <span className="font-editorial italic font-normal text-indigo-600 text-[38px] sm:text-[46px]">
-              OrbitPay
-            </span>
+      {/* BEFORE VS AFTER — STRICT LEFT-ALIGNED SWISS GRID */}
+      <section className="max-w-6xl mx-auto px-6 sm:px-8 mt-20">
+        <div className="mb-8 text-left space-y-2">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
+            Why teams switch to OrbitPay
           </h2>
-          <p className="text-sm text-stone-500 max-w-sm">
-            No lost memos. No manual spreadsheets. One link handles everything.
+          <p className="text-base text-slate-600 max-w-2xl">
+            Eliminate lost memos and manual payout spreadsheets with one shareable link.
           </p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          {/* Before */}
-          <div className="rounded-[28px] border border-stone-200/90 bg-stone-100/70 p-7 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="rounded-[24px] border border-slate-200 bg-white p-7 sm:p-8 space-y-5 text-left">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
+              <span className="text-sm font-bold uppercase tracking-wider text-slate-500">
                 Before
               </span>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-100 text-rose-600">
                 <X className="h-4 w-4" />
               </span>
             </div>
 
-            <div className="space-y-3">
-              <h3 className="text-2xl font-bold tracking-tight text-stone-900">
-                Fragile memos & manual splits
-              </h3>
-              <div className="rounded-2xl bg-white border border-stone-200 p-4 text-sm text-stone-600 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span>1. Client forgets memo</span>
-                  <span className="text-xs font-semibold text-rose-600">Payment stranded</span>
-                </div>
-                <div className="flex items-center justify-between border-t border-stone-100 pt-2">
-                  <span>2. You split revenue by hand</span>
-                  <span className="text-xs font-semibold text-rose-600">3 extra transfers</span>
-                </div>
+            <h3 className="text-2xl font-bold tracking-tight text-slate-950">
+              Fragile memos & manual splits
+            </h3>
+
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 text-[15px] text-slate-700 space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <span>1. Client forgets invoice memo</span>
+                <span className="text-sm font-bold text-rose-600 shrink-0">
+                  Funds stranded
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-3">
+                <span>2. Team splits revenue manually</span>
+                <span className="text-sm font-bold text-rose-600 shrink-0">
+                  Extra transfers
+                </span>
               </div>
             </div>
           </div>
 
-          {/* After */}
-          <div className="card-elevated rounded-[28px] p-7 sm:p-8 border-emerald-200/80 flex flex-col justify-between gap-6 relative overflow-hidden">
-            <div className="pointer-events-none absolute -bottom-16 -right-16 h-44 w-44 rounded-full bg-emerald-400/15 blur-2xl" />
-            <div className="flex items-center justify-between relative">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+          <div className="card-elevated rounded-[24px] p-7 sm:p-8 border-emerald-200 space-y-5 text-left">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold uppercase tracking-wider text-emerald-700">
                 With OrbitPay
               </span>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">
                 <Check className="h-4 w-4" />
               </span>
             </div>
 
-            <div className="space-y-3 relative">
-              <h3 className="text-2xl font-bold tracking-tight text-stone-950">
-                Self-routing links & instant payouts
-              </h3>
-              <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-4 text-sm text-emerald-950 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">1. Unique link per invoice</span>
-                  <span className="text-xs font-bold text-emerald-700">0 memos ever</span>
-                </div>
-                <div className="flex items-center justify-between border-t border-emerald-200/60 pt-2">
-                  <span className="font-medium">2. Paid in 1 click or QR</span>
-                  <span className="text-xs font-bold text-emerald-700">Splits instantly</span>
-                </div>
+            <h3 className="text-2xl font-bold tracking-tight text-slate-950">
+              Self-routing links & instant payouts
+            </h3>
+
+            <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-5 text-[15px] text-emerald-950 space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-medium">1. Unique link per invoice</span>
+                <span className="text-sm font-bold text-emerald-700 shrink-0">
+                  0 memos ever
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-t border-emerald-200/80 pt-3">
+                <span className="font-medium">2. Paid in 1 click or QR</span>
+                <span className="text-sm font-bold text-emerald-700 shrink-0">
+                  Splits instantly
+                </span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* LIVE PAYMENT LINKS SHOWCASE */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-8 mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-stone-950">
+      {/* LIVE PAYMENT LINKS */}
+      <section className="max-w-6xl mx-auto px-6 sm:px-8 mt-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 text-left">
+          <div className="space-y-1.5">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
               Try a live checkout
             </h2>
-            <p className="text-sm text-stone-500 mt-1.5">
-              Real Stellar Testnet links. Test a 1-click split with a free demo wallet.
+            <p className="text-base text-slate-600">
+              Click any live Stellar Testnet link below to test an instant split.
             </p>
           </div>
           <Link
             href="/explore"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-900 hover:text-indigo-600 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[15px] font-bold text-indigo-600 hover:text-indigo-800 transition-colors shrink-0"
           >
-            All live activity
+            View all activity
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
@@ -207,7 +203,7 @@ export default function HomePage() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="card-elevated rounded-[26px] p-7 h-60 animate-pulse bg-stone-100/70"
+                className="card-elevated rounded-[24px] p-7 h-64 animate-pulse bg-slate-100"
               />
             ))}
           </div>
@@ -217,45 +213,45 @@ export default function HomePage() {
               <Link
                 key={link.muxedId}
                 href={`/pay/${link.muxedId}`}
-                className="card-elevated rounded-[26px] p-6 sm:p-7 hover:border-indigo-300 hover:-translate-y-1 transition-all flex flex-col justify-between gap-6 group"
+                className="card-elevated rounded-[24px] p-7 hover:border-indigo-300 hover:-translate-y-1 transition-all flex flex-col justify-between gap-6 group text-left"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                      className={`text-[13px] font-bold px-3 py-0.5 rounded-full ${
                         link.status === "Active"
                           ? "bg-emerald-50 text-emerald-700"
-                          : "bg-stone-100 text-stone-600"
+                          : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {link.status === "Active" ? "Open" : link.status}
                     </span>
-                    <span className="text-xs text-stone-400 font-medium">
+                    <span className="text-[13px] text-slate-500 font-medium">
                       {link.mode === "ReusableLink" ? "Reusable" : "One-Time"}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 text-lg font-bold tracking-tight text-stone-950 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                  <h3 className="mt-4 text-xl font-bold tracking-tight text-slate-950 group-hover:text-indigo-600 transition-colors line-clamp-1">
                     {link.title}
                   </h3>
 
-                  <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight text-stone-950 tabular-nums">
+                  <div className="mt-2 font-mono text-3xl font-bold tracking-tight text-slate-950 tabular-nums">
                     {link.amount === "0"
                       ? "Any Amount"
                       : `${stroopsToDisplay(link.amount)} XLM`}
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-stone-100">
+                <div className="pt-4 border-t border-slate-100">
                   <SplitFlowBar
                     splits={link.splits}
                     amountStroops={link.amount === "0" ? null : BigInt(link.amount)}
                     compact
                   />
-                  <div className="mt-5 flex items-center justify-between text-xs font-medium text-stone-500">
+                  <div className="mt-5 flex items-center justify-between text-sm font-medium text-slate-600">
                     <span>{link.paidCount} paid</span>
-                    <span className="font-bold text-stone-950 group-hover:text-indigo-600 inline-flex items-center gap-1 transition-colors">
-                      Pay Now <ArrowRight className="h-3.5 w-3.5" />
+                    <span className="font-bold text-slate-950 group-hover:text-indigo-600 inline-flex items-center gap-1.5 transition-colors">
+                      Pay Now <ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
                 </div>
@@ -265,20 +261,20 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* SLEEK MINIMAL CTA TO METHODOLOGY FOR JUDGES */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-8 mt-20">
-        <div className="obsidian-hero rounded-[32px] p-8 sm:p-10 text-white flex flex-col md:flex-row md:items-center justify-between gap-6 border border-white/10">
+      {/* METHODOLOGY CALLOUT */}
+      <section className="max-w-6xl mx-auto px-6 sm:px-8 mt-20">
+        <div className="obsidian-hero rounded-[28px] p-8 sm:p-10 text-white flex flex-col md:flex-row md:items-center justify-between gap-6 border border-white/10 text-left">
           <div className="space-y-2">
-            <div className="text-xs font-mono uppercase tracking-widest text-emerald-300">
+            <div className="text-sm font-mono uppercase tracking-wider text-emerald-400 font-semibold">
               Under the Hood · Stellar Protocol 30
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Curious how we eliminate memos with one contract?
+            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              How do we eliminate memos using a single smart contract?
             </h3>
           </div>
           <Link
             href="/how-it-works"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-emerald-300 text-slate-950 px-6 py-3.5 text-sm font-bold shrink-0 transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-emerald-300 text-slate-950 px-7 py-3.5 text-[15px] font-bold shrink-0 transition-colors"
           >
             Read Methodology
             <ArrowRight className="h-4 w-4" />

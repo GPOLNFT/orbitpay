@@ -259,21 +259,21 @@ export default function PayLinkPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 py-16">
-        <div className="card-elevated rounded-[32px] h-96 animate-pulse bg-stone-100/80" />
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
+        <div className="card-elevated rounded-[28px] h-96 animate-pulse bg-slate-100" />
       </div>
     );
   }
 
   if (!link) {
     return (
-      <div className="max-w-2xl mx-auto px-5 sm:px-8 py-20 text-center space-y-5">
-        <h1 className="text-3xl font-extrabold text-stone-950">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 py-20 text-left space-y-5">
+        <h1 className="text-3xl font-extrabold text-slate-950">
           Payment Link Not Found
         </h1>
         <Link
           href="/create"
-          className="inline-flex items-center gap-2 rounded-full bg-slate-950 text-white px-6 py-3 text-sm font-bold"
+          className="inline-flex items-center gap-2 rounded-full bg-slate-950 text-white px-6 py-3 text-[15px] font-bold"
         >
           Create a Payment Link
         </Link>
@@ -298,32 +298,32 @@ export default function PayLinkPage() {
       : `/pay/${link.muxedId}`;
 
   return (
-    <div className="pb-12">
-      {/* Luxury Obsidian Top Header Band */}
-      <div className="obsidian-hero text-white pt-8 pb-24 border-b border-white/10">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 space-y-6">
+    <div className="pb-14 text-left">
+      {/* Unified Obsidian Top Header Band (max-w-6xl) */}
+      <div className="obsidian-hero text-white pt-10 pb-24 border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-6 sm:px-8 space-y-6">
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              OrbitPay
+              <ArrowLeft className="h-4 w-4" />
+              Back to Home
             </Link>
             <CopyButton
               value={shareUrl}
               label="Share Link"
-              className="!bg-white/10 !border-white/15 !text-white hover:!bg-white/20"
+              className="!bg-white/12 !border-white/20 !text-white hover:!bg-white/20 !text-sm !px-4 !py-2 !rounded-full"
             />
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3">
                 <span
-                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                  className={`text-sm font-semibold px-3 py-0.5 rounded-full ${
                     canPay
-                      ? "bg-emerald-400/15 text-emerald-300 border border-emerald-400/25"
+                      ? "bg-emerald-400/15 text-emerald-300 border border-emerald-400/30"
                       : "bg-white/10 text-slate-300"
                   }`}
                 >
@@ -333,18 +333,18 @@ export default function PayLinkPage() {
                     ? "Ready to Pay"
                     : link.status}
                 </span>
-                <span className="text-xs text-slate-400">
+                <span className="text-sm text-slate-300">
                   {link.mode === "ReusableLink" ? "Reusable Link" : "One-Time Invoice"}
                 </span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-white">
                 {link.title}
               </h1>
             </div>
 
             <div className="sm:text-right">
-              <div className="text-xs text-slate-400">Amount Due</div>
-              <div className="font-mono text-3xl sm:text-4xl font-bold text-white tabular-nums mt-0.5">
+              <div className="text-sm text-slate-300">Amount Due</div>
+              <div className="font-mono text-4xl font-bold text-white tabular-nums mt-0.5">
                 {link.amount === "0"
                   ? "Any Amount"
                   : `${stroopsToDisplay(link.amount)} XLM`}
@@ -354,17 +354,17 @@ export default function PayLinkPage() {
         </div>
       </div>
 
-      {/* Floating Main Checkout Grid */}
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 -mt-14 space-y-8">
+      {/* Floating Main Checkout Grid (max-w-6xl) */}
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 -mt-14 space-y-8">
         {lastTx && (
-          <div className="rounded-[26px] border-2 border-emerald-300 bg-emerald-50 p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
+          <div className="rounded-[24px] border-2 border-emerald-300 bg-emerald-50 p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
               <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                <div className="text-sm font-bold uppercase tracking-wider text-emerald-800">
                   Payment Complete · Receipt #{lastTx.receiptId}
                 </div>
-                <div className="text-lg font-bold text-stone-950 mt-0.5">
+                <div className="text-lg font-bold text-slate-950 mt-0.5">
                   Split delivered across {link.splits.length} recipients.
                 </div>
               </div>
@@ -373,22 +373,22 @@ export default function PayLinkPage() {
               href={explorerTxUrl(lastTx.txHash)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 text-xs font-bold shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 text-sm font-bold shrink-0"
             >
               Verify on Stellar
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-4 w-4" />
             </a>
           </div>
         )}
 
-        <div className="grid lg:grid-cols-12 gap-7 items-start">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Left: Split Card */}
-          <div className="lg:col-span-5 card-elevated rounded-[28px] p-6 sm:p-7 space-y-6">
+          <div className="lg:col-span-5 card-elevated rounded-[26px] p-7 space-y-6">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-stone-400">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Automatic Split
               </div>
-              <div className="text-sm font-semibold text-stone-900 mt-1">
+              <div className="text-[15px] font-semibold text-slate-900 mt-1">
                 {link.paidCount} completed · {stroopsToDisplay(link.totalCollected)} XLM received
               </div>
             </div>
@@ -398,33 +398,33 @@ export default function PayLinkPage() {
               amountStroops={previewStroops}
             />
 
-            <div className="pt-4 border-t border-stone-100">
+            <div className="pt-4 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setShowTech((v) => !v)}
-                className="w-full flex items-center justify-between text-xs font-semibold text-stone-500 hover:text-stone-900 cursor-pointer"
+                className="w-full flex items-center justify-between text-sm font-semibold text-slate-600 hover:text-slate-950 cursor-pointer"
               >
                 <span>Technical details</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${
+                  className={`h-4 w-4 transition-transform ${
                     showTech ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
               {showTech && (
-                <div className="mt-3 code-surface rounded-2xl p-4 space-y-2 text-[11px]">
+                <div className="mt-3 code-surface rounded-2xl p-4 space-y-2.5 text-[13px]">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">CAP-0084 ID #{link.muxedId}</span>
+                    <span className="text-slate-300">CAP-0084 ID #{link.muxedId}</span>
                     <Link
                       href={`/inspector?w=${encodeURIComponent(link.wAddress)}`}
                       className="text-emerald-300 hover:underline inline-flex items-center gap-1"
                     >
-                      <SearchCode className="h-3 w-3" />
+                      <SearchCode className="h-3.5 w-3.5" />
                       Inspect
                     </Link>
                   </div>
-                  <div className="font-mono text-emerald-300 break-all leading-relaxed">
+                  <div className="font-mono text-xs text-emerald-300 break-all leading-relaxed">
                     {link.wAddress}
                   </div>
                 </div>
@@ -433,15 +433,15 @@ export default function PayLinkPage() {
           </div>
 
           {/* Right: Payment Terminal */}
-          <div className="lg:col-span-7 card-elevated rounded-[28px] p-6 sm:p-8 space-y-6">
-            <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-stone-100">
+          <div className="lg:col-span-7 card-elevated rounded-[26px] p-7 sm:p-8 space-y-6">
+            <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-slate-100 border border-slate-200">
               <button
                 type="button"
                 onClick={() => setTab("instant")}
-                className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                className={`py-3 px-4 rounded-full text-sm sm:text-[15px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   tab === "instant"
-                    ? "bg-white text-stone-950 shadow-sm"
-                    : "text-stone-500 hover:text-stone-900"
+                    ? "bg-white text-slate-950 shadow-sm"
+                    : "text-slate-600 hover:text-slate-950"
                 }`}
               >
                 <Zap className="h-4 w-4 text-indigo-600" />
@@ -450,10 +450,10 @@ export default function PayLinkPage() {
               <button
                 type="button"
                 onClick={() => setTab("wallet")}
-                className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                className={`py-3 px-4 rounded-full text-sm sm:text-[15px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   tab === "wallet"
-                    ? "bg-white text-stone-950 shadow-sm"
-                    : "text-stone-500 hover:text-stone-900"
+                    ? "bg-white text-slate-950 shadow-sm"
+                    : "text-slate-600 hover:text-slate-950"
                 }`}
               >
                 <QrCode className="h-4 w-4 text-emerald-600" />
@@ -463,22 +463,22 @@ export default function PayLinkPage() {
 
             {link.amount === "0" && canPay && (
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-2">
+                <label className="block text-sm font-bold text-slate-800 mb-2">
                   Choose Amount (XLM)
                 </label>
-                <div className="flex gap-2">
+                <div className="flex gap-2.5">
                   <input
                     type="text"
                     value={customAmount}
                     onChange={(e) => setCustomAmount(e.target.value)}
-                    className="flex-1 rounded-2xl border border-stone-200 px-4 py-3 text-base font-mono font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+                    className="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-base font-mono font-bold text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
                   />
                   {["5", "10", "25", "50"].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setCustomAmount(preset)}
-                      className="px-3.5 py-2 rounded-2xl border border-stone-200 bg-stone-50 hover:bg-stone-950 hover:text-white text-xs font-mono font-bold text-stone-700 transition-colors cursor-pointer"
+                      className="px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-950 hover:text-white text-sm font-mono font-bold text-slate-800 transition-colors cursor-pointer"
                     >
                       {preset}
                     </button>
@@ -489,23 +489,23 @@ export default function PayLinkPage() {
 
             {tab === "instant" ? (
               <div className="space-y-5">
-                <div className="rounded-2xl bg-stone-50 border border-stone-200/80 p-4 text-xs sm:text-sm text-stone-600 flex items-center gap-3">
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-[15px] text-slate-700 flex items-center gap-3">
                   <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0" />
                   <span>
-                    <strong className="text-stone-950">No memo needed.</strong>{" "}
+                    <strong className="text-slate-950">No memo needed.</strong>{" "}
                     One click pays and splits instantly.
                   </span>
                 </div>
 
                 {payStep && (
-                  <div className="rounded-2xl bg-slate-950 text-white px-4 py-3.5 text-xs font-medium flex items-center gap-3">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                  <div className="rounded-2xl bg-slate-950 text-white px-5 py-4 text-sm font-medium flex items-center gap-3">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping" />
                     {payStep}
                   </div>
                 )}
 
                 {payError && (
-                  <div className="rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-3">
+                  <div className="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm px-4 py-3">
                     {payError}
                   </div>
                 )}
@@ -514,9 +514,9 @@ export default function PayLinkPage() {
                   type="button"
                   disabled={!canPay || paying}
                   onClick={handleInstantPay}
-                  className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-slate-950 hover:bg-indigo-600 disabled:opacity-50 text-white py-4 px-6 text-sm sm:text-base font-bold shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] transition-all cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-slate-950 hover:bg-indigo-600 disabled:opacity-50 text-white py-4 px-6 text-base font-bold shadow-[0_12px_28px_-8px_rgba(15,23,42,0.45)] transition-all cursor-pointer"
                 >
-                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <Sparkles className="h-5 w-5 text-emerald-300" />
                   {!canPay
                     ? `Invoice ${isExpired ? "Expired" : link.status}`
                     : paying
@@ -536,18 +536,18 @@ export default function PayLinkPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-2xl border border-stone-200 bg-stone-50/80 p-4 flex flex-col sm:flex-row items-center gap-4">
-                  <div className="bg-white p-2.5 rounded-2xl border border-stone-200 shrink-0">
-                    <QRCodeSVG value={link.wAddress} size={96} level="M" />
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col sm:flex-row items-center gap-5">
+                  <div className="bg-white p-3 rounded-2xl border border-slate-200 shrink-0">
+                    <QRCodeSVG value={link.wAddress} size={104} level="M" />
                   </div>
-                  <div className="min-w-0 flex-1 space-y-2 w-full">
+                  <div className="min-w-0 flex-1 space-y-2.5 w-full">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-stone-900">
+                      <span className="text-sm font-bold text-slate-900">
                         Memo-less Invoice Address
                       </span>
                       <CopyButton value={link.wAddress} label="Copy" />
                     </div>
-                    <div className="font-mono text-[11px] text-stone-600 break-all bg-white border border-stone-200 rounded-xl p-2.5">
+                    <div className="font-mono text-[13px] text-slate-700 break-all bg-white border border-slate-200 rounded-xl p-3">
                       {link.wAddress}
                     </div>
                   </div>
@@ -558,62 +558,62 @@ export default function PayLinkPage() {
                     type="button"
                     disabled={!canPay || sendingDirect}
                     onClick={handleSendDirect}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-stone-900 bg-white hover:bg-slate-950 hover:text-white disabled:opacity-50 text-stone-950 py-3 px-4 text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-900 bg-white hover:bg-slate-950 hover:text-white disabled:opacity-50 text-slate-950 py-3.5 px-5 text-sm font-bold transition-colors cursor-pointer"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-4 w-4" />
                     {sendingDirect ? "Sending…" : "Test Direct Send"}
                   </button>
                   <button
                     type="button"
                     onClick={scanDirectDeposits}
                     disabled={scanning}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-900 py-3 px-4 text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 py-3.5 px-5 text-sm font-bold transition-colors cursor-pointer"
                   >
                     <RefreshCw
-                      className={`h-3.5 w-3.5 ${scanning ? "animate-spin" : ""}`}
+                      className={`h-4 w-4 ${scanning ? "animate-spin" : ""}`}
                     />
                     {scanning ? "Checking…" : "Check for Payment"}
                   </button>
                 </div>
 
                 {directSentHash && (
-                  <div className="text-xs font-mono text-emerald-700 flex items-center justify-between bg-emerald-50 px-4 py-2.5 rounded-xl">
+                  <div className="text-sm font-mono text-emerald-800 flex items-center justify-between bg-emerald-50 px-4 py-3 rounded-xl">
                     <span>Sent: {truncateAddress(directSentHash, 8, 6)}</span>
                     <a
                       href={explorerTxUrl(directSentHash)}
                       target="_blank"
                       rel="noreferrer"
-                      className="underline inline-flex items-center gap-1"
+                      className="underline inline-flex items-center gap-1 font-sans font-semibold"
                     >
-                      Explorer <ExternalLink className="h-3 w-3" />
+                      Explorer <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </div>
                 )}
 
                 {directError && (
-                  <div className="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-2.5">
+                  <div className="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm px-4 py-3">
                     {directError}
                   </div>
                 )}
 
                 {deposits.length > 0 && (
-                  <div className="space-y-2 pt-1">
+                  <div className="space-y-2.5 pt-1">
                     {deposits.map((dep) => (
                       <div
                         key={dep.txHash}
-                        className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5 flex items-center justify-between gap-3"
+                        className="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-center justify-between gap-3"
                       >
-                        <div className="text-xs">
-                          <div className="font-mono font-bold text-stone-950">
+                        <div className="text-sm">
+                          <div className="font-mono font-bold text-slate-950">
                             {stroopsToDisplay(dep.amount)} XLM received
                           </div>
-                          <div className="font-mono text-[11px] text-stone-500">
+                          <div className="font-mono text-xs text-slate-500">
                             {truncateAddress(dep.txHash, 7, 5)}
                           </div>
                         </div>
                         {dep.settled ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full">
+                            <CheckCircle2 className="h-4 w-4" />
                             Split Done
                           </span>
                         ) : (
@@ -621,7 +621,7 @@ export default function PayLinkPage() {
                             type="button"
                             disabled={!canPay || settlingHash === dep.txHash}
                             onClick={() => handleCompleteSplit(dep)}
-                            className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 text-xs font-bold cursor-pointer"
+                            className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 text-sm font-bold cursor-pointer"
                           >
                             {settlingHash === dep.txHash
                               ? "Splitting…"
@@ -638,39 +638,39 @@ export default function PayLinkPage() {
         </div>
 
         {/* Clean Receipts Ledger */}
-        <section className="card-elevated rounded-[28px] p-6 sm:p-7 space-y-4">
+        <section className="card-elevated rounded-[26px] p-7 space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-stone-950">
+            <h2 className="text-xl font-bold text-slate-950">
               Receipts ({receipts.length})
             </h2>
             <button
               type="button"
               onClick={loadData}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-950 cursor-pointer"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950 cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
           </div>
 
           {receipts.length === 0 ? (
-            <div className="text-xs text-stone-500 py-6 text-center bg-stone-50 rounded-2xl">
+            <div className="text-sm text-slate-600 py-6 px-5 bg-slate-50 rounded-2xl">
               No payments yet. Click Pay Now above to test an instant split.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {receipts.map((r) => (
                 <div
                   key={r.receiptId}
-                  className="rounded-2xl border border-stone-200/80 bg-stone-50/70 p-4 space-y-3"
+                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs font-bold text-stone-950">
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-sm font-bold text-slate-950">
                         Receipt #{r.receiptId}
                       </span>
                       <span
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                        className={`text-[13px] font-semibold px-3 py-0.5 rounded-full ${
                           r.rail === "AtomicCheckout"
                             ? "bg-indigo-50 text-indigo-700"
                             : "bg-emerald-50 text-emerald-700"
@@ -679,22 +679,22 @@ export default function PayLinkPage() {
                         {r.rail === "AtomicCheckout" ? "1-Click" : "Direct Wallet"}
                       </span>
                     </div>
-                    <div className="font-mono text-base font-bold text-stone-950 tabular-nums">
+                    <div className="font-mono text-lg font-bold text-slate-950 tabular-nums">
                       {stroopsToDisplay(r.totalAmount)} XLM
                     </div>
                   </div>
 
-                  <div className="grid sm:grid-cols-3 gap-2">
+                  <div className="grid sm:grid-cols-3 gap-2.5">
                     {r.payouts.map((p, idx) => (
                       <div
                         key={`${p.recipient}-${idx}`}
-                        className="rounded-xl bg-white border border-stone-200/80 px-3.5 py-2 flex items-center justify-between text-xs"
+                        className="rounded-xl bg-white border border-slate-200 px-4 py-2.5 flex items-center justify-between text-sm"
                       >
                         <a
                           href={explorerAccountUrl(p.recipient)}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-mono text-stone-600 hover:text-indigo-600"
+                          className="font-mono text-slate-700 hover:text-indigo-600"
                         >
                           {truncateAddress(p.recipient, 5, 4)}
                         </a>

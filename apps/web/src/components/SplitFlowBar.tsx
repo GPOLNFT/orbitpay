@@ -25,7 +25,6 @@ export function SplitFlowBar({
   tokenSymbol?: string;
   compact?: boolean;
 }) {
-  // Compute exact zero-loss preview matching Rust split.rs
   let calculatedShares: bigint[] = [];
   if (amountStroops && amountStroops > 0n && splits.length > 0) {
     let allocated = 0n;
@@ -39,9 +38,8 @@ export function SplitFlowBar({
   }
 
   return (
-    <div className="space-y-3">
-      {/* Segmented proportion bar */}
-      <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex gap-0.5 p-0.5">
+    <div className="space-y-3.5">
+      <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex gap-0.5 p-0.5">
         {splits.map((s, idx) => {
           const pct = Math.max(0, Math.min(100, s.bps / 100));
           const color = PALETTE[idx % PALETTE.length];
@@ -50,14 +48,13 @@ export function SplitFlowBar({
               key={`${s.label}-${idx}`}
               style={{ width: `${pct}%` }}
               className={`${color.bg} rounded-full transition-all duration-300`}
-              title={`${s.label}: ${pct.toFixed(2)}%`}
+              title={`${s.label}: ${pct.toFixed(0)}%`}
             />
           );
         })}
       </div>
 
-      {/* Breakdown rows */}
-      <div className={compact ? "space-y-1.5" : "space-y-2"}>
+      <div className={compact ? "space-y-2" : "space-y-2.5"}>
         {splits.map((s, idx) => {
           const color = PALETTE[idx % PALETTE.length];
           const pct = (s.bps / 100).toFixed(s.bps % 100 === 0 ? 0 : 2);
@@ -65,27 +62,27 @@ export function SplitFlowBar({
           return (
             <div
               key={`${s.recipient}-${idx}`}
-              className="flex items-center justify-between gap-2 text-xs"
+              className="flex items-center justify-between gap-3 text-sm"
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className={`h-2 w-2 rounded-full shrink-0 ${color.dot}`} />
-                <span className="font-medium text-slate-800 truncate">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${color.dot}`} />
+                <span className="font-semibold text-slate-900 truncate">
                   {s.label || `Recipient ${idx + 1}`}
                 </span>
-                {s.recipient && (
-                  <span className="font-mono text-[11px] text-slate-400 hidden sm:inline">
+                {!compact && s.recipient && (
+                  <span className="font-mono text-[13px] text-slate-500 hidden sm:inline">
                     {truncateAddress(s.recipient, 4, 4)}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 shrink-0 tabular-nums">
+              <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
                 {share !== undefined && (
-                  <span className="font-mono font-semibold text-slate-900">
+                  <span className="font-mono font-bold text-slate-950">
                     {stroopsToDisplay(share)} {tokenSymbol}
                   </span>
                 )}
                 <span
-                  className={`font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${color.soft}`}
+                  className={`font-mono text-[13px] font-bold px-2 py-0.5 rounded-md ${color.soft}`}
                 >
                   {pct}%
                 </span>

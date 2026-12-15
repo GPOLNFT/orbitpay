@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
-import {
-  Instrument_Serif,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
 import { Navbar } from "@/components/Navbar";
 
-const jakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-inter",
   weight: ["400", "500", "600", "700", "800"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  variable: "--font-serif",
-  weight: ["400"],
-  style: ["normal", "italic"],
 });
 
 const jetbrains = JetBrains_Mono({
@@ -39,34 +28,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${jakarta.variable} ${instrumentSerif.variable} ${jetbrains.variable}`}
-    >
-      <body className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#0B0F19]">
+    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
+      <body className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#0F172A]">
         <WalletProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-stone-200/80 bg-white mt-24">
-            <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-5 text-xs text-stone-500">
+          <footer className="border-t border-slate-200 bg-white mt-24">
+            <div className="max-w-6xl mx-auto px-6 sm:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-sm text-slate-600">
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                <span className="font-bold text-sm tracking-tight text-stone-900">
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span className="font-bold text-base tracking-tight text-slate-950">
                   OrbitPay
                 </span>
-                <span className="text-stone-300">|</span>
+                <span className="text-slate-300">|</span>
                 <span>Memo-less payment links & instant splits on Stellar</span>
               </div>
-              <div className="flex items-center gap-6 font-medium">
+              <div className="flex flex-wrap items-center gap-6 font-medium text-slate-700">
                 <a
                   href="/how-it-works"
-                  className="hover:text-stone-950 transition-colors"
+                  className="hover:text-indigo-600 transition-colors"
                 >
                   Methodology
                 </a>
                 <a
                   href="/inspector"
-                  className="hover:text-stone-950 transition-colors"
+                  className="hover:text-indigo-600 transition-colors"
                 >
                   Address Inspector
                 </a>
@@ -74,7 +60,7 @@ export default function RootLayout({
                   href="https://stellar.expert/explorer/testnet/contract/CD5MQNCPI65XUX6IYV6ZABMWMDMIO6XPRZRWPFIJA7WRUHRRAAMHVCDT"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-stone-950 transition-colors"
+                  className="hover:text-indigo-600 transition-colors"
                 >
                   Stellar Expert ↗
                 </a>

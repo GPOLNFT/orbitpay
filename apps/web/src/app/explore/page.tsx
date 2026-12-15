@@ -54,60 +54,57 @@ export default function ExplorePage() {
   const linkTitleById = new Map(links.map((l) => [l.muxedId, l.title]));
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 space-y-10">
+    <div className="max-w-6xl mx-auto px-6 sm:px-8 py-12 space-y-10 text-left">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-stone-950">
-            Live{" "}
-            <span className="font-editorial italic font-normal text-indigo-600 text-[38px] sm:text-[46px]">
-              activity
-            </span>
+        <div className="space-y-1.5">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
+            Live activity
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="text-base text-slate-600">
             Real payments and instant splits settled on Stellar Testnet.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <Link
             href="/how-it-works"
-            className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white hover:border-stone-900 px-4 py-2 text-xs font-bold text-stone-700 transition-colors"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white hover:border-slate-950 px-5 py-2.5 text-sm font-bold text-slate-800 transition-colors"
           >
-            <BookOpen className="h-3.5 w-3.5 text-indigo-600" />
+            <BookOpen className="h-4 w-4 text-indigo-600" />
             Methodology
           </Link>
           <button
             type="button"
             onClick={loadAll}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 hover:bg-indigo-600 text-white px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-slate-950 hover:bg-indigo-600 text-white px-5 py-2.5 text-sm font-bold transition-colors cursor-pointer"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
         </div>
       </div>
 
-      {/* Minimal Metric Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      {/* Metric Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="card-elevated rounded-[24px] p-6">
-          <div className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
-            Active Links
+          <div className="text-sm font-semibold text-slate-500">
+            Active Payment Links
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-stone-950 tabular-nums">
+          <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
             {stats?.totalLinks ?? "—"}
           </div>
         </div>
         <div className="card-elevated rounded-[24px] p-6">
-          <div className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
-            Completed Splits
+          <div className="text-sm font-semibold text-slate-500">
+            Completed Split Payments
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-emerald-700 tabular-nums">
             {stats?.totalReceipts ?? "—"}
           </div>
         </div>
         <div className="card-elevated rounded-[24px] p-6">
-          <div className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
+          <div className="text-sm font-semibold text-slate-500">
             Direct Wallet Splits
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-indigo-600 tabular-nums">
@@ -116,43 +113,43 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      {/* Completed Payments Table */}
-      <section className="card-elevated rounded-[28px] p-6 sm:p-7 space-y-4">
-        <h2 className="text-lg font-bold text-stone-950">Recent Receipts</h2>
+      {/* Receipts Table */}
+      <section className="card-elevated rounded-[26px] p-7 space-y-5">
+        <h2 className="text-xl font-bold text-slate-950">Recent Receipts</h2>
         {receipts.length === 0 ? (
-          <div className="text-xs text-stone-500 py-8 text-center">
+          <div className="text-sm text-slate-600 py-8">
             {loading ? "Loading…" : "No completed payments yet."}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-stone-200 text-stone-400 uppercase tracking-wider text-[11px]">
-                  <th className="py-3 pr-4 font-semibold">Receipt</th>
-                  <th className="py-3 pr-4 font-semibold">Link</th>
-                  <th className="py-3 pr-4 font-semibold">Method</th>
-                  <th className="py-3 pr-4 font-semibold">Total</th>
-                  <th className="py-3 pr-4 font-semibold">Payouts</th>
-                  <th className="py-3 font-semibold text-right">Action</th>
+                <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-xs">
+                  <th className="py-3.5 pr-4 font-bold">Receipt</th>
+                  <th className="py-3.5 pr-4 font-bold">Payment Link</th>
+                  <th className="py-3.5 pr-4 font-bold">Method</th>
+                  <th className="py-3.5 pr-4 font-bold">Total</th>
+                  <th className="py-3.5 pr-4 font-bold">Payouts</th>
+                  <th className="py-3.5 font-bold text-right">Page</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-slate-100">
                 {receipts.map((r) => (
-                  <tr key={r.receiptId} className="hover:bg-stone-50/70">
-                    <td className="py-4 pr-4 font-mono font-bold text-stone-950">
+                  <tr key={r.receiptId} className="hover:bg-slate-50">
+                    <td className="py-4 pr-4 font-mono font-bold text-slate-950">
                       #{r.receiptId}
                     </td>
                     <td className="py-4 pr-4">
-                      <div className="font-bold text-stone-950">
+                      <div className="font-bold text-slate-950">
                         {linkTitleById.get(r.muxedId) || `Link #${r.muxedId}`}
                       </div>
-                      <div className="text-[11px] text-stone-400">
+                      <div className="text-xs text-slate-500 mt-0.5">
                         {new Date(r.timestamp * 1000).toLocaleString()}
                       </div>
                     </td>
                     <td className="py-4 pr-4">
                       <span
-                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                        className={`text-[13px] font-bold px-3 py-1 rounded-full ${
                           r.rail === "AtomicCheckout"
                             ? "bg-indigo-50 text-indigo-700"
                             : "bg-emerald-50 text-emerald-700"
@@ -161,30 +158,30 @@ export default function ExplorePage() {
                         {r.rail === "AtomicCheckout" ? "1-Click" : "Direct Wallet"}
                       </span>
                       {r.externalTxHash && (
-                        <div className="mt-1">
+                        <div className="mt-1.5">
                           <a
                             href={explorerTxUrl(r.externalTxHash)}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[11px] text-indigo-600 hover:underline inline-flex items-center gap-0.5"
+                            className="text-xs font-semibold text-indigo-600 hover:underline inline-flex items-center gap-1"
                           >
-                            TX <ExternalLink className="h-2.5 w-2.5" />
+                            Verify TX <ExternalLink className="h-3 w-3" />
                           </a>
                         </div>
                       )}
                     </td>
-                    <td className="py-4 pr-4 font-mono font-bold text-stone-950 tabular-nums">
+                    <td className="py-4 pr-4 font-mono font-bold text-slate-950 tabular-nums">
                       {stroopsToDisplay(r.totalAmount)} XLM
                     </td>
                     <td className="py-4 pr-4">
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {r.payouts.map((p, idx) => (
                           <a
                             key={idx}
                             href={explorerAccountUrl(p.recipient)}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-mono text-[11px] bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full hover:bg-emerald-100"
+                            className="font-mono text-[13px] font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full hover:bg-emerald-100"
                           >
                             {truncateAddress(p.recipient, 4, 3)} +{stroopsToDisplay(p.amount)}
                           </a>
@@ -194,9 +191,9 @@ export default function ExplorePage() {
                     <td className="py-4 text-right">
                       <Link
                         href={`/pay/${r.muxedId}`}
-                        className="font-bold text-stone-900 hover:text-indigo-600 inline-flex items-center gap-1"
+                        className="font-bold text-slate-950 hover:text-indigo-600 inline-flex items-center gap-1"
                       >
-                        Open <ArrowRight className="h-3 w-3" />
+                        Open <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </td>
                   </tr>
@@ -208,51 +205,53 @@ export default function ExplorePage() {
       </section>
 
       {/* All Payment Links */}
-      <section className="card-elevated rounded-[28px] p-6 sm:p-7 space-y-4">
+      <section className="card-elevated rounded-[26px] p-7 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-stone-950">Payment Links</h2>
+          <h2 className="text-xl font-bold text-slate-950">Payment Links</h2>
           <Link
             href="/create"
-            className="text-xs font-bold text-indigo-600 hover:underline"
+            className="text-sm font-bold text-indigo-600 hover:underline"
           >
             + New Link
           </Link>
         </div>
-        <div className="divide-y divide-stone-100">
+        <div className="divide-y divide-slate-100">
           {links.map((l) => (
             <div
               key={l.muxedId}
-              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="font-bold text-stone-950">{l.title}</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-base font-bold text-slate-950">
+                    {l.title}
+                  </span>
                   <span
-                    className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                       l.status === "Active"
                         ? "bg-emerald-50 text-emerald-700"
-                        : "bg-stone-100 text-stone-600"
+                        : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {l.status === "Active" ? "Open" : l.status}
                   </span>
                 </div>
-                <div className="text-xs text-stone-500 mt-0.5">
+                <div className="text-sm text-slate-600 mt-1">
                   {l.splits.length} recipients · {l.paidCount} paid
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <span className="font-mono text-sm font-bold text-stone-950 tabular-nums">
+              <div className="flex items-center gap-5">
+                <span className="font-mono text-base font-bold text-slate-950 tabular-nums">
                   {l.amount === "0"
                     ? "Any Amount"
                     : `${stroopsToDisplay(l.amount)} XLM`}
                 </span>
                 <Link
                   href={`/pay/${l.muxedId}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 hover:bg-indigo-600 text-white px-4 py-2 text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 hover:bg-indigo-600 text-white px-5 py-2.5 text-sm font-bold transition-colors"
                 >
-                  Pay <ArrowRight className="h-3.5 w-3.5" />
+                  Pay <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>

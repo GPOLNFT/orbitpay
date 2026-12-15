@@ -35,7 +35,6 @@ function InspectorContent() {
   const [decodeErr, setDecodeErr] = useState<string | null>(null);
   const [onChainLink, setOnChainLink] = useState<PaymentLink | null>(null);
 
-  // Reverse Encoder state
   const [encContract, setEncContract] = useState<string>(STELLAR_CONFIG.contractId);
   const [encId, setEncId] = useState("100001");
   const [encodedResult, setEncodedResult] = useState<string>("");
@@ -73,28 +72,28 @@ function InspectorContent() {
   const samples = ["100001", "100002", "100003"];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <div>
-        <span className="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-600">
-          Protocol 30 · CAP-0084 Developer Utility
+    <div className="max-w-6xl mx-auto px-6 sm:px-8 py-12 space-y-8 text-left">
+      <div className="space-y-1.5">
+        <span className="text-sm font-mono font-semibold uppercase tracking-wider text-indigo-600">
+          Protocol 30 · Developer Tool
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 mt-1">
-          W… Muxed Contract Address Inspector
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
+          W… Address Inspector
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Decode any Stellar CAP-0084 <code className="font-mono text-xs">W…</code> strkey into its 32-byte base contract ID (<code className="font-mono text-xs">C…</code>), 64-bit unsigned muxed ID, and live OrbitPay on-chain metadata.
+        <p className="text-base text-slate-600 max-w-2xl">
+          Decode any CAP-0084 <code className="font-mono text-sm">W…</code> address into its base contract ID, 64-bit muxed ID, and live OrbitPay link state.
         </p>
       </div>
 
-      {/* Decoder Card */}
-      <div className="card-elevated rounded-3xl p-6 sm:p-7 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-            <SearchCode className="h-4 w-4 text-indigo-600" />
-            Paste CAP-0084 W… Address to Decode
+      {/* Decoder */}
+      <div className="card-elevated rounded-[26px] p-7 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="text-base font-bold text-slate-950 flex items-center gap-2">
+            <SearchCode className="h-5 w-5 text-indigo-600" />
+            Decode CAP-0084 W… Address
           </label>
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-slate-400">Live samples:</span>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-slate-500">Samples:</span>
             {samples.map((id) => (
               <button
                 key={id}
@@ -102,7 +101,7 @@ function InspectorContent() {
                 onClick={() =>
                   setWInput(encodeWAddress(STELLAR_CONFIG.contractId, id))
                 }
-                className="font-mono text-[11px] px-2 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer"
+                className="font-mono text-sm font-semibold px-3 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer"
               >
                 #{id}
               </button>
@@ -115,52 +114,52 @@ function InspectorContent() {
           value={wInput}
           onChange={(e) => setWInput(e.target.value)}
           placeholder="WD5MQNCPI..."
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-mono text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-mono text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
         />
 
         {decodeErr && (
-          <div className="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-3">
+          <div className="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm px-4 py-3">
             {decodeErr}
           </div>
         )}
 
         {decoded && (
-          <div className="space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-1">
-                <div className="text-[11px] font-mono uppercase text-indigo-700 font-semibold">
-                  Base Soroban Contract (32 bytes · C…)
+          <div className="space-y-5">
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 space-y-2">
+                <div className="text-xs font-mono uppercase text-indigo-700 font-bold">
+                  Base Soroban Contract (32 bytes)
                 </div>
-                <div className="font-mono text-xs text-slate-950 break-all font-semibold">
+                <div className="font-mono text-sm text-slate-950 break-all font-bold">
                   {decoded.contractId}
                 </div>
                 <a
                   href={explorerContractUrl(decoded.contractId)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-700 hover:underline pt-1"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:underline pt-1"
                 >
-                  Open on Stellar Expert <ExternalLink className="h-3 w-3" />
+                  Open on Stellar Expert <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
 
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-1">
-                <div className="text-[11px] font-mono uppercase text-emerald-700 font-semibold">
-                  Muxed Virtual ID (8 bytes · u64 Big-Endian)
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 space-y-2">
+                <div className="text-xs font-mono uppercase text-emerald-700 font-bold">
+                  Muxed Virtual ID (u64 Big-Endian)
                 </div>
-                <div className="font-mono text-2xl font-extrabold text-emerald-950 tabular-nums">
+                <div className="font-mono text-3xl font-extrabold text-emerald-950 tabular-nums">
                   {decoded.muxedId}
                 </div>
-                <div className="text-[11px] font-mono text-emerald-800/80">
+                <div className="text-sm font-mono text-emerald-800">
                   Hex: 0x{decoded.muxedIdBytesHex}
                 </div>
               </div>
             </div>
 
-            <div className="code-surface rounded-2xl p-4 space-y-2 font-mono text-xs">
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <div className="code-surface rounded-2xl p-5 space-y-2.5 font-mono text-sm">
+              <div className="flex items-center justify-between text-xs text-slate-300">
                 <span>RAW 40-BYTE PAYLOAD (SEP-23 STRKEY)</span>
-                <span>{decoded.byteLength} bytes total</span>
+                <span>{decoded.byteLength} bytes</span>
               </div>
               <div className="break-all leading-relaxed">
                 <span className="text-indigo-300">{decoded.contractBytesHex}</span>
@@ -168,46 +167,32 @@ function InspectorContent() {
                   {decoded.muxedIdBytesHex}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-4 text-[10px] pt-1 text-slate-400">
-                <span>
-                  <span className="inline-block h-2 w-2 rounded-full bg-indigo-400 mr-1.5" />
-                  Bytes 0–31: Contract Hash
-                </span>
-                <span>
-                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 mr-1.5" />
-                  Bytes 32–39: uint64 to_muxed_id
-                </span>
-              </div>
             </div>
 
             {onChainLink && (
-              <div className="rounded-2xl border border-emerald-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="rounded-2xl border border-emerald-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-semibold text-emerald-700">
+                    <div className="text-sm font-bold text-emerald-700">
                       Verified OrbitPay On-Chain Link Found
                     </div>
-                    <div className="font-bold text-slate-950">
+                    <div className="text-base font-bold text-slate-950 mt-0.5">
                       {onChainLink.title} ·{" "}
                       <span className="font-mono">
                         {onChainLink.amount === "0"
-                          ? "Open Amount"
+                          ? "Any Amount"
                           : `${stroopsToDisplay(onChainLink.amount)} XLM`}
                       </span>
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {onChainLink.splits.length} split recipients ·{" "}
-                      {onChainLink.paidCount} payments settled
                     </div>
                   </div>
                 </div>
                 <Link
                   href={`/pay/${onChainLink.muxedId}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-indigo-600 text-white px-4 py-2 text-xs font-semibold shrink-0"
+                  className="inline-flex items-center gap-2 rounded-full bg-slate-950 hover:bg-indigo-600 text-white px-5 py-2.5 text-sm font-bold shrink-0"
                 >
                   Open Checkout
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             )}
@@ -215,42 +200,42 @@ function InspectorContent() {
         )}
       </div>
 
-      {/* Reverse Encoder Tool */}
-      <div className="card-elevated rounded-3xl p-6 sm:p-7 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-950">
-          <Binary className="h-4 w-4 text-indigo-600" />
+      {/* Reverse Encoder */}
+      <div className="card-elevated rounded-[26px] p-7 space-y-5">
+        <div className="flex items-center gap-2 text-base font-bold text-slate-950">
+          <Binary className="h-5 w-5 text-indigo-600" />
           Encode Custom CAP-0084 W… Address
         </div>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">
               Contract ID (C…)
             </label>
             <input
               type="text"
               value={encContract}
               onChange={(e) => setEncContract(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-xs text-slate-900"
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 font-mono text-sm text-slate-950"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">
               64-bit Muxed ID (u64)
             </label>
             <input
               type="text"
               value={encId}
               onChange={(e) => setEncId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-xs text-slate-900"
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 font-mono text-sm text-slate-950"
             />
           </div>
         </div>
         {encodeErr ? (
-          <div className="text-xs text-rose-600">{encodeErr}</div>
+          <div className="text-sm text-rose-600">{encodeErr}</div>
         ) : (
           encodedResult && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3">
-              <span className="font-mono text-xs text-slate-900 break-all">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-4">
+              <span className="font-mono text-sm text-slate-950 break-all">
                 {encodedResult}
               </span>
               <CopyButton value={encodedResult} />
@@ -266,8 +251,8 @@ export default function InspectorPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-5xl mx-auto px-4 py-16">
-          <div className="card-elevated rounded-3xl h-72 animate-pulse bg-slate-100/70" />
+        <div className="max-w-6xl mx-auto px-6 py-16">
+          <div className="card-elevated rounded-[26px] h-72 animate-pulse bg-slate-100" />
         </div>
       }
     >
