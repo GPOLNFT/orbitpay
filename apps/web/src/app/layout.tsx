@@ -17,9 +17,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OrbitPay — One Link. Zero Memos. Instant Splits.",
+  title: "OrbitPay | One Link, Zero Memos, Instant Splits",
   description:
-    "Send one Stellar payment link per invoice — no memo required — and automatically split every incoming payment across your team in seconds.",
+    "Send one Stellar payment link for any invoice with zero memos required, and split every incoming payment across your team automatically.",
 };
 
 export default function RootLayout({
@@ -34,16 +34,17 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <footer className="border-t border-slate-200 bg-white mt-24">
-            <div className="max-w-6xl mx-auto px-6 sm:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-sm text-slate-600">
+            <div className="max-w-6xl mx-auto px-6 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-5 text-sm text-slate-700">
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
                 <span className="font-bold text-base tracking-tight text-slate-950">
                   OrbitPay
                 </span>
-                <span className="text-slate-300">|</span>
-                <span>Memo-less payment links & instant splits on Stellar</span>
+                <span className="text-slate-600">
+                  Payment links and automatic splits on Stellar
+                </span>
               </div>
-              <div className="flex flex-wrap items-center gap-6 font-medium text-slate-700">
+              <div className="flex flex-wrap items-center gap-6 font-semibold text-slate-700">
                 <a
                   href="/how-it-works"
                   className="hover:text-indigo-600 transition-colors"

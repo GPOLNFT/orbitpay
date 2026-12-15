@@ -58,10 +58,10 @@ export default function ExplorePage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
-            Live activity
+            Live Activity
           </h1>
-          <p className="text-base text-slate-600">
-            Real payments and instant splits settled on Stellar Testnet.
+          <p className="text-base text-slate-700">
+            Real payments and instant splits settled on Stellar Testnet
           </p>
         </div>
 
@@ -85,46 +85,44 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      {/* Metric Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="card-elevated rounded-[24px] p-6">
-          <div className="text-sm font-semibold text-slate-500">
+          <div className="text-sm font-semibold text-slate-600">
             Active Payment Links
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
-            {stats?.totalLinks ?? "—"}
+            {stats?.totalLinks ?? "0"}
           </div>
         </div>
         <div className="card-elevated rounded-[24px] p-6">
-          <div className="text-sm font-semibold text-slate-500">
+          <div className="text-sm font-semibold text-slate-600">
             Completed Split Payments
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-emerald-700 tabular-nums">
-            {stats?.totalReceipts ?? "—"}
+            {stats?.totalReceipts ?? "0"}
           </div>
         </div>
         <div className="card-elevated rounded-[24px] p-6">
-          <div className="text-sm font-semibold text-slate-500">
+          <div className="text-sm font-semibold text-slate-600">
             Direct Wallet Splits
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-indigo-600 tabular-nums">
-            {stats?.totalDirectSettlements ?? "—"}
+            {stats?.totalDirectSettlements ?? "0"}
           </div>
         </div>
       </div>
 
-      {/* Receipts Table */}
       <section className="card-elevated rounded-[26px] p-7 space-y-5">
         <h2 className="text-xl font-bold text-slate-950">Recent Receipts</h2>
         {receipts.length === 0 ? (
-          <div className="text-sm text-slate-600 py-8">
-            {loading ? "Loading…" : "No completed payments yet."}
+          <div className="text-sm text-slate-700 py-8">
+            {loading ? "Loading receipts" : "No completed payments yet"}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-xs">
+                <tr className="border-b border-slate-200 text-slate-600 uppercase tracking-wider text-xs">
                   <th className="py-3.5 pr-4 font-bold">Receipt</th>
                   <th className="py-3.5 pr-4 font-bold">Payment Link</th>
                   <th className="py-3.5 pr-4 font-bold">Method</th>
@@ -143,7 +141,7 @@ export default function ExplorePage() {
                       <div className="font-bold text-slate-950">
                         {linkTitleById.get(r.muxedId) || `Link #${r.muxedId}`}
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5">
+                      <div className="text-xs text-slate-600 mt-0.5">
                         {new Date(r.timestamp * 1000).toLocaleString()}
                       </div>
                     </td>
@@ -155,7 +153,7 @@ export default function ExplorePage() {
                             : "bg-emerald-50 text-emerald-700"
                         }`}
                       >
-                        {r.rail === "AtomicCheckout" ? "1-Click" : "Direct Wallet"}
+                        {r.rail === "AtomicCheckout" ? "Instant Pay" : "Direct Wallet"}
                       </span>
                       {r.externalTxHash && (
                         <div className="mt-1.5">
@@ -204,7 +202,6 @@ export default function ExplorePage() {
         )}
       </section>
 
-      {/* All Payment Links */}
       <section className="card-elevated rounded-[26px] p-7 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-950">Payment Links</h2>
@@ -212,7 +209,7 @@ export default function ExplorePage() {
             href="/create"
             className="text-sm font-bold text-indigo-600 hover:underline"
           >
-            + New Link
+            New Link
           </Link>
         </div>
         <div className="divide-y divide-slate-100">
@@ -230,14 +227,14 @@ export default function ExplorePage() {
                     className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                       l.status === "Active"
                         ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-600"
+                        : "bg-slate-100 text-slate-700"
                     }`}
                   >
                     {l.status === "Active" ? "Open" : l.status}
                   </span>
                 </div>
-                <div className="text-sm text-slate-600 mt-1">
-                  {l.splits.length} recipients · {l.paidCount} paid
+                <div className="text-sm text-slate-700 mt-1">
+                  {l.splits.length} recipients, {l.paidCount} paid
                 </div>
               </div>
 

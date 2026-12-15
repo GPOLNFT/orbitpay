@@ -235,10 +235,10 @@ export function Navbar() {
                   >
                     <div className="flex items-center gap-2 text-sm font-bold text-indigo-950">
                       <Sparkles className="h-4 w-4 text-indigo-600" />
-                      1-Click Demo Wallet (Free)
+                      Free Demo Wallet
                     </div>
-                    <p className="text-[13px] text-indigo-900/80 mt-1 leading-snug">
-                      Creates a funded 10,000 XLM Testnet wallet instantly. No extension needed.
+                    <p className="text-[13px] text-indigo-950/80 mt-1 leading-snug">
+                      Creates a funded 10,000 XLM Testnet wallet instantly with no extension needed
                     </p>
                   </button>
 

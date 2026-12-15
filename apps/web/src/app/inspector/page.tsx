@@ -54,7 +54,7 @@ function InspectorContent() {
     } catch (err) {
       setDecoded(null);
       setDecodeErr(
-        err instanceof Error ? err.message : "Invalid W… address."
+        err instanceof Error ? err.message : "Invalid muxed contract address"
       );
     }
   }, [wInput]);
@@ -65,7 +65,7 @@ function InspectorContent() {
       setEncodedResult(encodeWAddress(encContract.trim(), encId.trim()));
     } catch (err) {
       setEncodedResult("");
-      setEncodeErr(err instanceof Error ? err.message : "Encoding error.");
+      setEncodeErr(err instanceof Error ? err.message : "Encoding error");
     }
   }, [encContract, encId]);
 
@@ -75,25 +75,25 @@ function InspectorContent() {
     <div className="max-w-6xl mx-auto px-6 sm:px-8 py-12 space-y-8 text-left">
       <div className="space-y-1.5">
         <span className="text-sm font-mono font-semibold uppercase tracking-wider text-indigo-600">
-          Protocol 30 · Developer Tool
+          Protocol 30 Developer Tool
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
-          W… Address Inspector
+          Muxed Address Inspector
         </h1>
-        <p className="text-base text-slate-600 max-w-2xl">
-          Decode any CAP-0084 <code className="font-mono text-sm">W…</code> address into its base contract ID, 64-bit muxed ID, and live OrbitPay link state.
+        <p className="text-base text-slate-700 max-w-2xl">
+          Decode any CAP-0084 address into its base contract ID, 64-bit invoice
+          ID, and live OrbitPay link state
         </p>
       </div>
 
-      {/* Decoder */}
       <div className="card-elevated rounded-[26px] p-7 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="text-base font-bold text-slate-950 flex items-center gap-2">
             <SearchCode className="h-5 w-5 text-indigo-600" />
-            Decode CAP-0084 W… Address
+            Decode Muxed Contract Address
           </label>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-slate-500">Samples:</span>
+            <span className="text-sm font-medium text-slate-600">Samples:</span>
             {samples.map((id) => (
               <button
                 key={id}
@@ -128,7 +128,7 @@ function InspectorContent() {
             <div className="grid sm:grid-cols-2 gap-5">
               <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 space-y-2">
                 <div className="text-xs font-mono uppercase text-indigo-700 font-bold">
-                  Base Soroban Contract (32 bytes)
+                  Base Soroban Contract (32 Bytes)
                 </div>
                 <div className="font-mono text-sm text-slate-950 break-all font-bold">
                   {decoded.contractId}
@@ -145,19 +145,19 @@ function InspectorContent() {
 
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 space-y-2">
                 <div className="text-xs font-mono uppercase text-emerald-700 font-bold">
-                  Muxed Virtual ID (u64 Big-Endian)
+                  Muxed Virtual ID (64-Bit Unsigned)
                 </div>
                 <div className="font-mono text-3xl font-extrabold text-emerald-950 tabular-nums">
                   {decoded.muxedId}
                 </div>
-                <div className="text-sm font-mono text-emerald-800">
+                <div className="text-sm font-mono text-emerald-900">
                   Hex: 0x{decoded.muxedIdBytesHex}
                 </div>
               </div>
             </div>
 
             <div className="code-surface rounded-2xl p-5 space-y-2.5 font-mono text-sm">
-              <div className="flex items-center justify-between text-xs text-slate-300">
+              <div className="flex items-center justify-between text-xs text-slate-200">
                 <span>RAW 40-BYTE PAYLOAD (SEP-23 STRKEY)</span>
                 <span>{decoded.byteLength} bytes</span>
               </div>
@@ -175,14 +175,16 @@ function InspectorContent() {
                   <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-sm font-bold text-emerald-700">
-                      Verified OrbitPay On-Chain Link Found
+                      Verified OrbitPay Link Found
                     </div>
                     <div className="text-base font-bold text-slate-950 mt-0.5">
-                      {onChainLink.title} ·{" "}
-                      <span className="font-mono">
+                      {onChainLink.title}{" "}
+                      <span className="font-mono text-slate-700">
+                        (
                         {onChainLink.amount === "0"
                           ? "Any Amount"
                           : `${stroopsToDisplay(onChainLink.amount)} XLM`}
+                        )
                       </span>
                     </div>
                   </div>
@@ -200,16 +202,15 @@ function InspectorContent() {
         )}
       </div>
 
-      {/* Reverse Encoder */}
       <div className="card-elevated rounded-[26px] p-7 space-y-5">
         <div className="flex items-center gap-2 text-base font-bold text-slate-950">
           <Binary className="h-5 w-5 text-indigo-600" />
-          Encode Custom CAP-0084 W… Address
+          Encode Custom Muxed Address
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-bold text-slate-700 mb-1.5">
-              Contract ID (C…)
+            <label className="block text-sm font-bold text-slate-800 mb-1.5">
+              Contract ID
             </label>
             <input
               type="text"
@@ -219,8 +220,8 @@ function InspectorContent() {
             />
           </div>
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1.5">
-              64-bit Muxed ID (u64)
+            <label className="block text-sm font-bold text-slate-800 mb-1.5">
+              64-Bit Muxed ID
             </label>
             <input
               type="text"

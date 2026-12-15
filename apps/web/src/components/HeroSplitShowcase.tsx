@@ -26,11 +26,11 @@ export function HeroSplitShowcase() {
       <div className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" />
 
       {/* Top Payment Card */}
-      <div className="relative rounded-2xl bg-white/[0.05] border border-white/12 p-5">
+      <div className="relative rounded-2xl bg-white/[0.06] border border-white/14 p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-sm font-medium text-slate-200 font-mono">
+            <span className="text-sm font-medium text-slate-100 font-mono">
               orbitpay/pay/100001
             </span>
           </div>
@@ -41,7 +41,9 @@ export function HeroSplitShowcase() {
 
         <div className="mt-5 flex items-end justify-between gap-3">
           <div>
-            <div className="text-sm text-slate-300">Incoming Payment</div>
+            <div className="text-sm font-medium text-slate-200">
+              Incoming Payment
+            </div>
             <div className="font-mono text-4xl font-bold tracking-tight text-white tabular-nums mt-1">
               {amount}{" "}
               <span className="text-xl font-semibold text-slate-300">XLM</span>
@@ -57,10 +59,10 @@ export function HeroSplitShowcase() {
                   setAmount(val);
                   triggerPulse();
                 }}
-                className={`px-3 py-1.5 rounded-lg font-mono text-sm font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg font-mono text-sm font-bold transition-all cursor-pointer ${
                   amount === val
                     ? "bg-white text-slate-950"
-                    : "bg-white/[0.08] text-slate-200 hover:bg-white/[0.16]"
+                    : "bg-white/[0.09] text-slate-100 hover:bg-white/[0.18]"
                 }`}
               >
                 {val}
@@ -113,13 +115,13 @@ export function HeroSplitShowcase() {
           />
         </svg>
         <div
-          className={`absolute px-3.5 py-1 rounded-full text-[13px] font-semibold border transition-all ${
+          className={`absolute px-4 py-1 rounded-full text-[13px] font-semibold border transition-all ${
             pulsing
               ? "bg-emerald-400 text-slate-950 border-emerald-300 scale-105"
               : "bg-[#0D1322] text-emerald-300 border-emerald-400/35"
           }`}
         >
-          {pulsing ? "✓ Split Sent" : "Instant Split"}
+          {pulsing ? "Split Sent" : "Instant Split"}
         </div>
       </div>
 
@@ -132,22 +134,22 @@ export function HeroSplitShowcase() {
           return (
             <div
               key={r.name}
-              className={`rounded-2xl bg-white/[0.05] border p-4 transition-all text-left ${
+              className={`rounded-2xl bg-white/[0.06] border p-4 transition-all text-left ${
                 pulsing
-                  ? "border-emerald-400/60 bg-emerald-400/[0.1]"
-                  : "border-white/12"
+                  ? "border-emerald-400/60 bg-emerald-400/[0.12]"
+                  : "border-white/14"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className={`h-2.5 w-2.5 rounded-full ${r.dot}`} />
-                <span className="font-mono text-[13px] font-semibold text-slate-300">
+                <span className="font-mono text-[13px] font-semibold text-slate-200">
                   {r.pct}%
                 </span>
               </div>
               <div className="mt-3 font-mono text-xl font-bold text-white tabular-nums">
                 +{share}
               </div>
-              <div className="text-[13px] text-slate-300 truncate mt-1 font-medium">
+              <div className="text-[13px] text-slate-200 truncate mt-1 font-medium">
                 {r.name}
               </div>
             </div>
@@ -157,16 +159,16 @@ export function HeroSplitShowcase() {
 
       {/* Bottom Bar */}
       <div className="mt-6 pt-4 border-t border-white/12 flex items-center justify-between gap-3 text-sm">
-        <div className="flex items-center gap-2 text-slate-200 font-medium">
+        <div className="flex items-center gap-2 text-slate-100 font-medium">
           <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-          <span>1 transaction · 0 memos</span>
+          <span>Single transaction with zero memos</span>
         </div>
         <Link
           href="/pay/100001"
-          className="inline-flex items-center gap-1.5 font-semibold text-emerald-300 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 font-semibold text-emerald-300 hover:text-white transition-colors shrink-0"
         >
           <Sparkles className="h-4 w-4" />
-          Try live
+          Try Live
           <ArrowUpRight className="h-4 w-4" />
         </Link>
       </div>
