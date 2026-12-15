@@ -7,8 +7,9 @@ import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
-  Radio,
+  QrCode,
   RefreshCw,
   SearchCode,
   Send,
@@ -17,7 +18,6 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  STELLAR_CONFIG,
   displayToStroops,
   explorerAccountUrl,
   explorerTxUrl,
@@ -48,10 +48,11 @@ export default function PayLinkPage() {
   const [link, setLink] = useState<PaymentLink | null>(null);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"atomic" | "direct">("atomic");
+  const [tab, setTab] = useState<"instant" | "wallet">("instant");
   const [customAmount, setCustomAmount] = useState("10");
+  const [showTech, setShowTech] = useState(false);
 
-  // Rail A states
+  // Instant Pay states
   const [paying, setPaying] = useState(false);
   const [payStep, setPayStep] = useState<string | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export default function PayLinkPage() {
     rail: "AtomicCheckout" | "DirectMuxed";
   } | null>(null);
 
-  // Rail B states
+  // External Wallet Transfer states
   const [deposits, setDeposits] = useState<DetectedMuxedDeposit[]>([]);
   const [scanning, setScanning] = useState(false);
   const [sendingDirect, setSendingDirect] = useState(false);
@@ -102,11 +103,11 @@ export default function PayLinkPage() {
         { cache: "no-store" }
       );
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Event scan failed.");
+      if (!res.ok) throw new Error(data.error || "Could not check for incoming payments.");
       setDeposits(data.deposits || []);
     } catch (err) {
       setDirectError(
-        err instanceof Error ? err.message : "Could not scan RPC events."
+        err instanceof Error ? err.message : "Could not check for incoming payments."
       );
     } finally {
       setScanning(false);
@@ -114,7 +115,7 @@ export default function PayLinkPage() {
   }, [link]);
 
   useEffect(() => {
-    if (tab === "direct" && link) {
+    if (tab === "wallet" && link) {
       scanDirectDeposits();
     }
   }, [tab, link, scanDirectDeposits]);
@@ -136,7 +137,7 @@ export default function PayLinkPage() {
     return { publicKey: fresh.publicKey, signTx: getWalletSigner(fresh) };
   }
 
-  async function handleAtomicPay() {
+  async function handleInstantPay() {
     if (!link) return;
     setPayError(null);
     setLastTx(null);
@@ -151,10 +152,10 @@ export default function PayLinkPage() {
 
     setPaying(true);
     try {
-      setPayStep("Connecting signer & preparing CAP-0084 transaction…");
+      setPayStep("Preparing your wallet…");
       const { publicKey, signTx } = await ensureSigner();
 
-      setPayStep("Executing atomic SAC transfer to W… & splitting across recipients…");
+      setPayStep("Sending payment & splitting instantly across recipients…");
       const result = await payMuxedOnChain({
         payer: publicKey,
         wAddress: link.wAddress,
@@ -177,7 +178,7 @@ export default function PayLinkPage() {
     }
   }
 
-  async function handleSendRawDirectW() {
+  async function handleSendDirect() {
     if (!link) return;
     setDirectError(null);
     setDirectSentHash(null);
@@ -202,7 +203,6 @@ export default function PayLinkPage() {
       });
       setDirectSentHash(txHash);
       await refreshBalance();
-      // Give RPC 1.5s to index the ledger event, then scan automatically
       setTimeout(() => {
         scanDirectDeposits();
       }, 1500);
@@ -215,12 +215,11 @@ export default function PayLinkPage() {
     }
   }
 
-  async function handleAttestAndSettle(deposit: DetectedMuxedDeposit) {
+  async function handleCompleteSplit(deposit: DetectedMuxedDeposit) {
     if (!link) return;
     setDirectError(null);
     setSettlingHash(deposit.txHash);
     try {
-      // 1. Ask server attestor to independently verify txHash on Stellar RPC & sign
       const attRes = await fetch("/api/attest-deposit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -231,10 +230,9 @@ export default function PayLinkPage() {
       });
       const att = await attRes.json();
       if (!attRes.ok) {
-        throw new Error(att.error || "Deposit attestation failed.");
+        throw new Error(att.error || "Could not verify incoming deposit.");
       }
 
-      // 2. Submit on-chain settle_direct_deposit
       const { publicKey, signTx } = await ensureSigner();
       const settled = await settleDirectDepositOnChain({
         submitter: publicKey,
@@ -254,7 +252,7 @@ export default function PayLinkPage() {
       await Promise.all([loadData(), scanDirectDeposits(), refreshBalance()]);
     } catch (err) {
       setDirectError(
-        err instanceof Error ? err.message : "Settlement failed."
+        err instanceof Error ? err.message : "Could not complete split."
       );
     } finally {
       setSettlingHash(null);
@@ -273,10 +271,10 @@ export default function PayLinkPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
         <h1 className="text-2xl font-bold text-slate-950">
-          Payment Link #{muxedId} Not Found
+          Payment Link Not Found
         </h1>
         <p className="text-sm text-slate-600">
-          This CAP-0084 muxed ID does not exist on the deployed OrbitPay Testnet contract.
+          We couldn&apos;t find a payment link with ID #{muxedId}.
         </p>
         <Link
           href="/create"
@@ -305,36 +303,24 @@ export default function PayLinkPage() {
       : `/pay/${link.muxedId}`;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/explore"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-950"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Live Proof
+          Back to OrbitPay
         </Link>
-        <div className="flex items-center gap-2">
-          <CopyButton value={shareUrl} label="Share Checkout Link" />
-          <Link
-            href={`/inspector?w=${encodeURIComponent(link.wAddress)}`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-          >
-            <SearchCode className="h-3.5 w-3.5 text-indigo-600" />
-            Inspect W…
-          </Link>
-        </div>
+        <CopyButton value={shareUrl} label="Share Payment Link" />
       </div>
 
-      {/* Main Checkout Grid */}
+      {/* Main Clean 2-Column Checkout */}
       <div className="grid lg:grid-cols-12 gap-7 items-start">
-        {/* Left: Invoice Summary & W... Identity */}
-        <div className="lg:col-span-5 space-y-5">
+        {/* Left: Invoice Summary */}
+        <div className="lg:col-span-5 space-y-4">
           <div className="card-elevated rounded-3xl p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
-                Muxed ID #{link.muxedId}
-              </span>
               <span
                 className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                   canPay
@@ -342,8 +328,14 @@ export default function PayLinkPage() {
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
-                {isExpired ? "Expired" : link.status} ·{" "}
-                {link.mode === "ReusableLink" ? "Reusable" : "Single Invoice"}
+                {isExpired
+                  ? "Expired"
+                  : link.status === "Active"
+                  ? "Ready to Pay"
+                  : link.status}
+              </span>
+              <span className="text-xs text-slate-400 font-medium">
+                {link.mode === "ReusableLink" ? "Reusable Link" : "One-Time Invoice"}
               </span>
             </div>
 
@@ -353,28 +345,20 @@ export default function PayLinkPage() {
               </h1>
               <div className="mt-2 font-mono text-3xl font-extrabold text-slate-950 tabular-nums">
                 {link.amount === "0"
-                  ? "Open Amount"
+                  ? "Choose Amount"
                   : `${stroopsToDisplay(link.amount)} XLM`}
               </div>
               <div className="mt-1.5 text-xs text-slate-500">
-                Created by{" "}
-                <a
-                  href={explorerAccountUrl(link.creator)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-slate-700 hover:text-indigo-600 underline"
-                >
-                  {truncateAddress(link.creator, 6, 5)}
-                </a>
-                {" · "}
-                {link.paidCount} paid ({stroopsToDisplay(link.totalCollected)} XLM total)
+                {link.paidCount}{" "}
+                {link.paidCount === 1 ? "payment" : "payments"} completed ·{" "}
+                {stroopsToDisplay(link.totalCollected)} XLM received
               </div>
             </div>
 
             {/* Transparent Split Breakdown */}
             <div className="pt-4 border-t border-slate-100">
               <div className="text-xs font-semibold text-slate-700 mb-3">
-                Automatic On-Chain Split Distribution
+                How this payment splits automatically
               </div>
               <SplitFlowBar
                 splits={link.splits}
@@ -382,62 +366,66 @@ export default function PayLinkPage() {
               />
             </div>
 
-            {/* CAP-0084 W... Address & QR */}
-            <div className="code-surface rounded-2xl p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                  CAP-0084 W… Address (Zero Memo)
-                </span>
-                <CopyButton value={link.wAddress} label="Copy W…" />
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="bg-white p-2 rounded-xl shrink-0">
-                  <QRCodeSVG value={link.wAddress} size={84} level="M" />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <div className="font-mono text-[11px] text-emerald-300 break-all leading-relaxed">
+            {/* Subtle Collapsible Technical Details */}
+            <div className="pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setShowTech((v) => !v)}
+                className="w-full flex items-center justify-between text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
+              >
+                <span>Technical details (Stellar W… address)</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${
+                    showTech ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {showTech && (
+                <div className="mt-3 code-surface rounded-2xl p-3.5 space-y-2 text-[11px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">CAP-0084 ID #{link.muxedId}</span>
+                    <Link
+                      href={`/inspector?w=${encodeURIComponent(link.wAddress)}`}
+                      className="text-indigo-300 hover:underline inline-flex items-center gap-1"
+                    >
+                      <SearchCode className="h-3 w-3" />
+                      Inspect
+                    </Link>
+                  </div>
+                  <div className="font-mono text-emerald-300 break-all leading-relaxed">
                     {link.wAddress}
                   </div>
-                  <div className="text-[11px] text-slate-400">
-                    Scan or send XLM SAC directly — memo field is never needed.
-                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Right: Dual-Rail Interactive Payment Terminal */}
+        {/* Right: Payment Box */}
         <div className="lg:col-span-7 space-y-5">
           {lastTx && (
             <div className="rounded-3xl border-2 border-emerald-300 bg-emerald-50/70 p-6 space-y-3">
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-mono font-bold uppercase text-emerald-800">
-                    Settlement Confirmed · Receipt #{lastTx.receiptId} (
-                    {lastTx.rail === "AtomicCheckout"
-                      ? "Rail A · Atomic"
-                      : "Rail B · Direct W…"}
-                    )
+                  <div className="text-xs font-bold uppercase text-emerald-800">
+                    Payment Complete · Receipt #{lastTx.receiptId}
                   </div>
                   <h2 className="text-lg font-bold text-slate-950 mt-0.5">
-                    Payment split across {link.splits.length} recipient
-                    {link.splits.length > 1 ? "s" : ""} with zero stroops lost!
+                    Funds were instantly split across {link.splits.length}{" "}
+                    {link.splits.length === 1 ? "recipient" : "recipients"}!
                   </h2>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
                     <a
                       href={explorerTxUrl(lastTx.txHash)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-xs font-semibold"
                     >
-                      Verify Transaction on Stellar Expert
+                      View Receipt on Stellar
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
-                    <span className="font-mono text-[11px] text-emerald-900/80">
-                      {truncateAddress(lastTx.txHash, 10, 8)}
-                    </span>
                   </div>
                 </div>
               </div>
@@ -445,39 +433,39 @@ export default function PayLinkPage() {
           )}
 
           <div className="card-elevated rounded-3xl p-6 sm:p-7 space-y-6">
-            {/* Rail Switcher */}
+            {/* Simple Human Tabs */}
             <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100">
               <button
                 type="button"
-                onClick={() => setTab("atomic")}
+                onClick={() => setTab("instant")}
                 className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  tab === "atomic"
+                  tab === "instant"
                     ? "bg-white text-slate-950 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Zap className="h-4 w-4 text-indigo-600" />
-                Rail A: Atomic Pay
+                Pay Now (1-Click)
               </button>
               <button
                 type="button"
-                onClick={() => setTab("direct")}
+                onClick={() => setTab("wallet")}
                 className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  tab === "direct"
+                  tab === "wallet"
                     ? "bg-white text-slate-950 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Radio className="h-4 w-4 text-emerald-600" />
-                Rail B: Direct W… Transfer
+                <QrCode className="h-4 w-4 text-emerald-600" />
+                Send via QR / Wallet
               </button>
             </div>
 
-            {/* Open Amount Input */}
+            {/* Open Amount Picker */}
             {link.amount === "0" && canPay && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Choose Amount to Send (XLM)
+                  How much would you like to send? (XLM)
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -500,21 +488,18 @@ export default function PayLinkPage() {
               </div>
             )}
 
-            {tab === "atomic" ? (
+            {tab === "instant" ? (
               <div className="space-y-4">
-                <div className="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 text-xs text-indigo-950 space-y-1.5">
-                  <div className="font-semibold flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-indigo-600" />
-                    100% Trustless Single-Transaction Settlement
-                  </div>
-                  <p className="text-indigo-900/80 leading-relaxed">
-                    Calls <code className="font-mono">pay_muxed(payer, W…, amount)</code>. Inside one atomic Soroban transaction, Stellar executes the native CAP-0084 SAC transfer (emitting{" "}
-                    <code className="font-mono">to_muxed_id: {link.muxedId}</code>) and immediately distributes exact shares to every recipient.
-                  </p>
+                <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-xs text-slate-600 flex items-start gap-2.5 leading-relaxed">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-slate-900">No memo needed.</strong>{" "}
+                    One click pays this invoice and immediately distributes the exact share to every recipient in a single Stellar transaction.
+                  </span>
                 </div>
 
                 {payStep && (
-                  <div className="rounded-xl bg-slate-900 text-slate-100 px-4 py-3 text-xs font-mono flex items-center gap-2.5">
+                  <div className="rounded-xl bg-slate-950 text-slate-100 px-4 py-3 text-xs flex items-center gap-2.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
                     {payStep}
                   </div>
@@ -529,82 +514,91 @@ export default function PayLinkPage() {
                 <button
                   type="button"
                   disabled={!canPay || paying}
-                  onClick={handleAtomicPay}
+                  onClick={handleInstantPay}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-indigo-600 disabled:opacity-50 text-white py-3.5 px-5 text-sm font-semibold shadow-sm transition-colors cursor-pointer"
                 >
                   <Sparkles className="h-4 w-4" />
                   {!canPay
                     ? `Invoice is ${isExpired ? "Expired" : link.status}`
                     : paying
-                    ? "Settling on Stellar Testnet…"
+                    ? "Processing payment…"
                     : wallet
                     ? `Pay ${
                         previewStroops
                           ? stroopsToDisplay(previewStroops)
                           : customAmount
-                      } XLM Atomically`
-                    : `1-Click Demo Wallet & Pay ${
+                      } XLM Now`
+                    : `Pay ${
                         previewStroops
                           ? stroopsToDisplay(previewStroops)
                           : customAmount
-                      } XLM`}
+                      } XLM (Free Demo Wallet)`}
                 </button>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-2xl bg-emerald-50/60 border border-emerald-200/70 p-4 text-xs text-emerald-950 space-y-1.5">
-                  <div className="font-semibold flex items-center gap-1.5">
-                    <Radio className="h-4 w-4 text-emerald-600" />
-                    True External Memo-less Deposit + RPC Event Attestation
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Scan or copy this invoice&apos;s unique address to pay directly from any compatible Stellar wallet — <strong>leave the memo blank</strong>. Once sent, click Check for Payment to distribute the split.
+                </p>
+
+                {/* QR & Unique Invoice Address */}
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row items-center gap-4">
+                  <div className="bg-white p-2.5 rounded-xl border border-slate-200 shrink-0">
+                    <QRCodeSVG value={link.wAddress} size={96} level="M" />
                   </div>
-                  <p className="text-emerald-900/80 leading-relaxed">
-                    Send XLM directly to <code className="font-mono">{truncateAddress(link.wAddress, 8, 6)}</code> via a raw SAC <code className="font-mono">transfer</code> without calling OrbitPay at all. Our RPC watcher detects{" "}
-                    <code className="font-mono">to_muxed_id: {link.muxedId}</code>, signs an Ed25519 proof, and settles the split on-chain with replay protection.
-                  </p>
+                  <div className="min-w-0 flex-1 space-y-2 w-full">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-900">
+                        Unique Invoice Address (No Memo)
+                      </span>
+                      <CopyButton value={link.wAddress} label="Copy" />
+                    </div>
+                    <div className="font-mono text-[11px] text-slate-600 break-all bg-white border border-slate-200 rounded-lg p-2">
+                      {link.wAddress}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Step 1: Send Raw Direct SAC Transfer */}
+                {/* One-click simulation of external wallet send */}
                 <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-900">
-                      Step 1 — Send Raw SAC Transfer to W… (No OrbitPay Call)
-                    </span>
+                  <div className="text-xs font-bold text-slate-900">
+                    Step 1 — Send directly to the address above
                   </div>
                   <button
                     type="button"
                     disabled={!canPay || sendingDirect}
-                    onClick={handleSendRawDirectW}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-900 bg-white hover:bg-slate-900 hover:text-white disabled:opacity-50 text-slate-900 py-2.5 px-4 text-xs font-semibold transition-colors cursor-pointer"
+                    onClick={handleSendDirect}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-900 bg-white hover:bg-slate-950 hover:text-white disabled:opacity-50 text-slate-900 py-2.5 px-4 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Send className="h-3.5 w-3.5" />
                     {sendingDirect
-                      ? "Sending raw SAC transfer to W… "
-                      : `Send Direct ${
+                      ? "Sending direct transfer…"
+                      : `Test Direct Wallet Send (${
                           previewStroops
                             ? stroopsToDisplay(previewStroops)
                             : customAmount
-                        } XLM to W…`}
+                        } XLM)`}
                   </button>
                   {directSentHash && (
                     <div className="text-[11px] font-mono text-emerald-700 flex items-center justify-between bg-emerald-50 px-3 py-2 rounded-lg">
-                      <span>Direct W… TX sent: {truncateAddress(directSentHash, 8, 6)}</span>
+                      <span>Transfer sent: {truncateAddress(directSentHash, 8, 6)}</span>
                       <a
                         href={explorerTxUrl(directSentHash)}
                         target="_blank"
                         rel="noreferrer"
                         className="underline inline-flex items-center gap-1"
                       >
-                        Explorer <ExternalLink className="h-3 w-3" />
+                        View <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
                   )}
                 </div>
 
-                {/* Step 2: Live RPC Watcher */}
+                {/* Incoming transfer detection */}
                 <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">
-                      Step 2 — Detected Direct W… Deposits (Stellar RPC Events)
+                      Step 2 — Incoming direct transfers
                     </span>
                     <button
                       type="button"
@@ -615,7 +609,7 @@ export default function PayLinkPage() {
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${scanning ? "animate-spin" : ""}`}
                       />
-                      {scanning ? "Scanning…" : "Scan RPC"}
+                      {scanning ? "Checking…" : "Check for Payment"}
                     </button>
                   </div>
 
@@ -627,7 +621,7 @@ export default function PayLinkPage() {
 
                   {deposits.length === 0 ? (
                     <div className="text-xs text-slate-500 py-4 text-center bg-slate-50 rounded-xl">
-                      No direct raw W… deposits detected in recent ledgers yet. Click Step 1 above or send from any Protocol 30 wallet.
+                      No direct transfers detected yet. Send using Step 1 above or from your own wallet.
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -638,31 +632,27 @@ export default function PayLinkPage() {
                         >
                           <div className="space-y-0.5 text-xs">
                             <div className="font-mono font-bold text-slate-900">
-                              {stroopsToDisplay(dep.amount)} XLM{" "}
-                              <span className="text-[11px] font-normal text-slate-500">
-                                · Ledger #{dep.ledger}
-                              </span>
+                              {stroopsToDisplay(dep.amount)} XLM received
                             </div>
                             <div className="font-mono text-[11px] text-slate-500">
-                              TX: {truncateAddress(dep.txHash, 8, 6)}
-                              {dep.from && ` · From ${truncateAddress(dep.from, 4, 4)}`}
+                              TX {truncateAddress(dep.txHash, 7, 5)}
                             </div>
                           </div>
                           {dep.settled ? (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              Settled
+                              Split Completed
                             </span>
                           ) : (
                             <button
                               type="button"
                               disabled={!canPay || settlingHash === dep.txHash}
-                              onClick={() => handleAttestAndSettle(dep)}
+                              onClick={() => handleCompleteSplit(dep)}
                               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
                             >
                               {settlingHash === dep.txHash
-                                ? "Attesting & Splitting…"
-                                : "Verify & Settle Split"}
+                                ? "Distributing…"
+                                : "Complete Split"}
                             </button>
                           )}
                         </div>
@@ -676,15 +666,15 @@ export default function PayLinkPage() {
         </div>
       </div>
 
-      {/* Immutable On-Chain Receipts */}
+      {/* Receipts */}
       <section className="card-elevated rounded-3xl p-6 sm:p-7 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-slate-950">
-              On-Chain Settlement Receipts ({receipts.length})
+              Payment Receipts ({receipts.length})
             </h2>
             <p className="text-xs text-slate-500">
-              Permanently recorded in OrbitPay contract storage on Stellar Testnet.
+              Every completed payment is permanently verifiable on Stellar.
             </p>
           </div>
           <button
@@ -699,7 +689,7 @@ export default function PayLinkPage() {
 
         {receipts.length === 0 ? (
           <div className="text-xs text-slate-500 py-6 text-center bg-slate-50 rounded-2xl">
-            No settled receipts for this link yet. Be the first to test a live W… payment above!
+            No payments received yet. Click Pay Now above to test a live split!
           </div>
         ) : (
           <div className="space-y-3">
@@ -721,8 +711,8 @@ export default function PayLinkPage() {
                       }`}
                     >
                       {r.rail === "AtomicCheckout"
-                        ? "Rail A · Atomic Checkout"
-                        : "Rail B · Direct W… Attested"}
+                        ? "1-Click Checkout"
+                        : "Direct Wallet Transfer"}
                     </span>
                   </div>
                   <div className="font-mono text-sm font-bold text-slate-950 tabular-nums">
@@ -752,11 +742,7 @@ export default function PayLinkPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span>
-                    {r.payer ? `Payer: ${truncateAddress(r.payer, 6, 5)}` : "Direct external deposit"}
-                    {" · "}
-                    {new Date(r.timestamp * 1000).toLocaleString()}
-                  </span>
+                  <span>{new Date(r.timestamp * 1000).toLocaleString()}</span>
                   {r.externalTxHash && (
                     <a
                       href={explorerTxUrl(r.externalTxHash)}
@@ -764,8 +750,7 @@ export default function PayLinkPage() {
                       rel="noreferrer"
                       className="font-mono text-indigo-600 hover:underline inline-flex items-center gap-1"
                     >
-                      Deposit TX {truncateAddress(r.externalTxHash, 6, 5)}{" "}
-                      <ExternalLink className="h-3 w-3" />
+                      Verify deposit TX <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>

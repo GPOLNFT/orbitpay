@@ -50,8 +50,9 @@ stellar contract build --optimize
 
 ## Key Routes to Inspect
 
-- `/` — Overview, Protocol 30 CAP-0084 comparison, live Testnet telemetry & active payment links
-- `/create` — 2-column Zero-Deploy `W...` Split-Link & Invoice Studio
-- `/pay/100001` — Live hosted checkout with **Rail A** (trustless atomic `pay_muxed`) and **Rail B** (direct raw SAC transfer to `W...` + RPC event scanner + Ed25519 attestation)
-- `/inspector` — Live `W...` StrKey byte-level decoder & encoder + on-chain link lookup
-- `/explore` — Live on-chain proof table of all links and settled receipts
+- `/` — Plain-English one-sentence overview, 3-step visual flow, and live payment links
+- `/create` — 2-column Payment Link & Revenue Split builder with Stripe-style live preview
+- `/pay/100001` — Hosted checkout (`Pay Now` 1-click atomic split + `Send via QR / Wallet` direct memo-less transfer + receipts)
+- `/explore` — Live Activity & completed split receipts from Stellar Testnet
+- `/how-it-works` — Dedicated Technical Methodology & Protocol 30 (`CAP-0084`, Dual-Rail, Zero-Loss Stroop, Ed25519) architecture page
+- `/inspector` — Interactive `W...` StrKey byte-level decoder & encoder + on-chain link lookup

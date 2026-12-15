@@ -17,9 +17,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OrbitPay — Memo-less CAP-0084 Payment Links & Instant Splits on Stellar",
+  title: "OrbitPay — Get Paid Without Memos. Split Revenue Automatically.",
   description:
-    "Zero-deploy, memo-less W... Muxed Contract payment links with atomic zero-loss revenue splits on Stellar Protocol 30.",
+    "Send one Stellar payment link per invoice — no memo required — and automatically split every payment across your team, partners, or tax vault the instant it arrives.",
 };
 
 export default function RootLayout({
@@ -39,28 +39,28 @@ export default function RootLayout({
                 <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 <span className="font-semibold text-slate-800">OrbitPay</span>
                 <span>·</span>
-                <span>Built on Stellar Protocol 30 (Bell) · CAP-0084 Muxed Contracts</span>
+                <span>Memo-less payment links & automatic splits on Stellar</span>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-5">
+                <a
+                  href="/how-it-works"
+                  className="hover:text-indigo-600 transition-colors"
+                >
+                  Methodology & Architecture
+                </a>
                 <a
                   href="/inspector"
                   className="hover:text-indigo-600 transition-colors"
                 >
-                  W-Address Inspector
-                </a>
-                <a
-                  href="/explore"
-                  className="hover:text-indigo-600 transition-colors"
-                >
-                  Live Testnet Proof
+                  Address Inspector
                 </a>
                 <a
                   href="https://stellar.expert/explorer/testnet/contract/CD5MQNCPI65XUX6IYV6ZABMWMDMIO6XPRZRWPFIJA7WRUHRRAAMHVCDT"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono hover:text-indigo-600 transition-colors"
+                  className="hover:text-indigo-600 transition-colors"
                 >
-                  Contract on Stellar Expert ↗
+                  Verify on Stellar ↗
                 </a>
               </div>
             </div>
