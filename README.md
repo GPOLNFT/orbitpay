@@ -4,6 +4,9 @@
 
 Built for **Stellar Hacks: Full Orbit (December 14–29, 2026)**.
 
+**Live Demo:** https://orbitpay-stellar.vercel.app  
+**Contract (Stellar Testnet):** [`CD5MQNCPI65XUX6IYV6ZABMWMDMIO6XPRZRWPFIJA7WRUHRRAAMHVCDT`](https://stellar.expert/explorer/testnet/contract/CD5MQNCPI65XUX6IYV6ZABMWMDMIO6XPRZRWPFIJA7WRUHRRAAMHVCDT)
+
 ---
 
 ## Why OrbitPay Exists
