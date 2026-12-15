@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+apps/web/.next/
+apps/web/out/
+
+# Rust / Soroban
+target/
+test_snapshots/
+**/*.rs.bk
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.key
+.stellar/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
