@@ -32,15 +32,39 @@ Open **http://localhost:3000** — click **Start / Connect → Free Instant Demo
 
 ---
 
+## Why OrbitPay vs. Traditional Stellar Payment Links
+
+| Capability | Classic `G...` + Memo | Per-Invoice Contract Deploy | **OrbitPay (CAP-0084 `W...`)** |
+| :--- | :--- | :--- | :--- |
+| **Client Experience** | Must type exact `MEMO` (risk of lost funds) | Zero memo | **Zero memo** (checkout link or QR) |
+| **Deployment Cost per Invoice** | None, but shared inbox | New contract deploy + rent per invoice | **Zero extra deploys** ($2^{64}$ IDs in 1 contract) |
+| **Revenue Splitting** | Manual follow-up transfers | Custom per-contract logic | **Atomic zero-loss stroop splits** (up to 8 wallets) |
+| **External Wallet Compatibility** | Requires memo | Requires contract call | **Dual-Rail** (Atomic Checkout + Direct `W...` SAC transfer) |
+
+---
+
 ## Technical Methodology (Under the Hood)
 
-OrbitPay keeps the end-user experience as simple as Stripe while using **Stellar Protocol 30 ("Bell")** primitives underneath:
+OrbitPay keeps the end-user experience as simple as Stripe while using **Stellar Protocol 30 ("Bell")** primitives — **already live on both Stellar Mainnet and Testnet (activated November 2026)**:
 
 1. **Zero-Deploy Virtual Addresses (`CAP-0084` `W...`):** One deployed Soroban contract (`C...`) deterministically assigns a 64-bit unsigned integer ID to each payment link and encodes a unique SEP-23 `W...` Muxed Contract Address — supporting up to $2^{64}$ unique invoice addresses with zero extra contract deployments.
 2. **Dual-Rail Settlement:**
    * **Rail A — Trustless Atomic Checkout (`pay_muxed`):** Inside one atomic Soroban transaction, the contract validates `to_muxed.address() == self`, extracts `to_muxed.id()`, executes a native CAP-0084 SAC `transfer(payer, W..., amount)` (emitting `{ amount, to_muxed_id }`), splits funds across all recipients, and stores an immutable `Receipt`.
    * **Rail B — External Direct `W...` Transfer (`settle_direct_deposit`):** Because raw SAC transfers to `W...` emit `{ amount, to_muxed_id }` without a receiver callback, OrbitPay's RPC event watcher (`/api/events/muxed`) detects external transfers, `/api/attest-deposit` independently verifies the ledger transaction and signs an Ed25519 attestation, and the contract verifies the signature on-chain (`ed25519_verify`) with `deposit_tx_hash` replay protection before splitting payouts.
 3. **Zero-Loss Stroop Arithmetic:** Checked integer basis-point math (`sum == 10,000`) routes any indivisible remainder stroops deterministically to the primary recipient so 0 stroops are ever trapped in the contract.
+
+---
+
+## Security & Threat Model
+
+* **Rail A (Default Checkout):** **100% trustless.** Requires zero off-chain services or attestors; transfer and split execute atomically in one Soroban transaction.
+* **Rail B Attestor Scope & Rotation:**
+  * **Why an attestor is needed:** Under CAP-0084, a raw SAC transfer to `W...` does not invoke a callback on the receiving contract. Without verification, a malicious caller could claim someone else's `W...` deposit for their own link.
+  * **On-chain safeguards:** The contract verifies an Ed25519 signature over `(ORBITPAY_DIRECT_V1 || contract_id || muxed_id || token || amount || deposit_tx_hash)`, checks `token_client.balance(self) >= amount`, and records `SettledTx(deposit_tx_hash)` in persistent storage to block replay attacks.
+  * **Key rotation & compromise:** The contract admin can rotate the attestor key at any time via `set_attestor(new_attestor_pubkey)` without redeploying or migrating funds. Even if the attestor key were compromised, it cannot drain already-settled payouts (funds are split immediately upon settlement, leaving 0 balance in the contract) and can only affect unsettled direct `W...` deposits currently sitting in the contract.
+* **Demo Wallet Security Model (`Free Demo Wallet`):**
+  * Generates a **per-browser ephemeral `Keypair.random()`** client-side in `localStorage` (`orbitpay_quick_testnet_secret_v1`), funded solely with Testnet Friendbot XLM.
+  * **Zero server-side custody** and **never shared across users**. Intended strictly for frictionless Testnet evaluation; production/mainnet users connect Freighter / Varial.
 
 ---
 
