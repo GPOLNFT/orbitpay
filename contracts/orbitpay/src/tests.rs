@@ -83,6 +83,7 @@ fn sign_direct_deposit(
     h: &TestHarness,
     muxed_id: u64,
     amount: i128,
+    payer: &Option<Address>,
     deposit_tx_hash: &BytesN<32>,
 ) -> BytesN<64> {
     let msg = OrbitPayContract::build_attestation_message(
@@ -91,6 +92,30 @@ fn sign_direct_deposit(
         muxed_id,
         &h.token_id,
         amount,
+        payer,
+        deposit_tx_hash,
+    );
+    let len = msg.len() as usize;
+    let mut raw = alloc_vec_bytes(len);
+    msg.copy_into_slice(&mut raw);
+    let sig = h.attestor_signing_key.sign(&raw);
+    BytesN::from_array(&h.env, &sig.to_bytes())
+}
+
+fn sign_refund(
+    h: &TestHarness,
+    muxed_id: u64,
+    amount: i128,
+    refund_to: &Address,
+    deposit_tx_hash: &BytesN<32>,
+) -> BytesN<64> {
+    let msg = OrbitPayContract::build_refund_message(
+        &h.env,
+        &h.contract_id,
+        muxed_id,
+        &h.token_id,
+        amount,
+        refund_to,
         deposit_tx_hash,
     );
     let len = msg.len() as usize;
@@ -495,12 +520,13 @@ fn test_rail_b_direct_muxed_deposit_settlement_and_replay_protection() {
     assert_eq!(h.token_client.balance(&h.contract_id), 400i128);
 
     let tx_hash = BytesN::from_array(&h.env, &[0xABu8; 32]);
-    let sig = sign_direct_deposit(&h, muxed_id, 400i128, &tx_hash);
+    let payer_opt = Some(external_payer.clone());
+    let sig = sign_direct_deposit(&h, muxed_id, 400i128, &payer_opt, &tx_hash);
 
     let receipt_id = h.client.settle_direct_deposit(
         &muxed_id,
         &400i128,
-        &Some(external_payer.clone()),
+        &payer_opt,
         &tx_hash,
         &sig,
     );
@@ -579,7 +605,7 @@ fn test_rail_b_insufficient_balance_rejected() {
     );
 
     let tx_hash = BytesN::from_array(&h.env, &[0xDDu8; 32]);
-    let sig = sign_direct_deposit(&h, muxed_id, 100i128, &tx_hash);
+    let sig = sign_direct_deposit(&h, muxed_id, 100i128, &None, &tx_hash);
 
     assert_eq!(
         h.client
@@ -630,4 +656,256 @@ fn test_recent_links_and_receipts_ordering() {
     assert_eq!(receipts.len(), 2);
     assert_eq!(receipts.get(0).unwrap().receipt_id, 2);
     assert_eq!(receipts.get(1).unwrap().receipt_id, 1);
+}
+
+#[test]
+#[should_panic]
+fn test_rail_b_payer_spoofing_rejected() {
+    let h = setup();
+    let creator = Address::generate(&h.env);
+    let real_payer = Address::generate(&h.env);
+    let spoofed_payer = Address::generate(&h.env);
+    let r1 = Address::generate(&h.env);
+    h.token_admin.mint(&real_payer, &200i128);
+
+    let splits = make_splits(&h.env, &[(&r1, 10_000, "Merchant")]);
+    let muxed_id = h.client.create_link(
+        &creator,
+        &String::from_str(&h.env, "Payer Binding Test"),
+        &h.token_id,
+        &200i128,
+        &LinkMode::SingleInvoice,
+        &splits,
+        &0u64,
+    );
+
+    let w_address = MuxedAddress::new(h.contract_id.clone(), muxed_id);
+    h.token_client.transfer(&real_payer, &w_address, &200i128);
+
+    let tx_hash = BytesN::from_array(&h.env, &[0xEEu8; 32]);
+    let sig = sign_direct_deposit(&h, muxed_id, 200i128, &Some(real_payer), &tx_hash);
+
+    // Caller tries to substitute a different payer address -> must fail ed25519_verify!
+    h.client.settle_direct_deposit(
+        &muxed_id,
+        &200i128,
+        &Some(spoofed_payer),
+        &tx_hash,
+        &sig,
+    );
+}
+
+#[test]
+fn test_rail_b_refund_rescues_stuck_deposit_and_blocks_replay() {
+    let h = setup();
+    let creator = Address::generate(&h.env);
+    let sender = Address::generate(&h.env);
+    let r1 = Address::generate(&h.env);
+    h.token_admin.mint(&sender, &500i128);
+
+    let splits = make_splits(&h.env, &[(&r1, 10_000, "Merchant")]);
+    let muxed_id = h.client.create_link(
+        &creator,
+        &String::from_str(&h.env, "Soon Cancelled Link"),
+        &h.token_id,
+        &300i128,
+        &LinkMode::SingleInvoice,
+        &splits,
+        &0u64,
+    );
+
+    // Creator cancels the link, then an external wallet still sends 300 directly to W...
+    h.client.cancel_link(&creator, &muxed_id);
+    let w_address = MuxedAddress::new(h.contract_id.clone(), muxed_id);
+    h.token_client.transfer(&sender, &w_address, &300i128);
+    assert_eq!(h.token_client.balance(&h.contract_id), 300i128);
+    assert_eq!(h.token_client.balance(&sender), 200i128);
+
+    let tx_hash = BytesN::from_array(&h.env, &[0x77u8; 32]);
+    let refund_sig = sign_refund(&h, muxed_id, 300i128, &sender, &tx_hash);
+
+    h.client.refund_direct_deposit(
+        &muxed_id,
+        &h.token_id,
+        &300i128,
+        &sender,
+        &tx_hash,
+        &refund_sig,
+    );
+
+    assert_eq!(h.token_client.balance(&sender), 500i128);
+    assert_eq!(h.token_client.balance(&h.contract_id), 0i128);
+    assert!(h.client.is_tx_settled(&tx_hash));
+
+    // Double refund replay must fail
+    assert_eq!(
+        h.client.try_refund_direct_deposit(
+            &muxed_id,
+            &h.token_id,
+            &300i128,
+            &sender,
+            &tx_hash,
+            &refund_sig,
+        ),
+        Err(Ok(OrbitError::TxAlreadySettled))
+    );
+}
+
+#[test]
+fn test_set_attestor_rotation() {
+    let h = setup();
+    let creator = Address::generate(&h.env);
+    let payer = Address::generate(&h.env);
+    let r1 = Address::generate(&h.env);
+    h.token_admin.mint(&payer, &100i128);
+
+    let new_key = SigningKey::from_bytes(&[99u8; 32]);
+    let new_pub = BytesN::from_array(&h.env, &new_key.verifying_key().to_bytes());
+    h.client.set_attestor(&new_pub);
+
+    let splits = make_splits(&h.env, &[(&r1, 10_000, "Merchant")]);
+    let muxed_id = h.client.create_link(
+        &creator,
+        &String::from_str(&h.env, "Rotated Attestor"),
+        &h.token_id,
+        &100i128,
+        &LinkMode::SingleInvoice,
+        &splits,
+        &0u64,
+    );
+
+    let w_address = MuxedAddress::new(h.contract_id.clone(), muxed_id);
+    h.token_client.transfer(&payer, &w_address, &100i128);
+
+    let tx_hash = BytesN::from_array(&h.env, &[0x55u8; 32]);
+    let payer_opt = Some(payer.clone());
+    let msg = OrbitPayContract::build_attestation_message(
+        &h.env,
+        &h.contract_id,
+        muxed_id,
+        &h.token_id,
+        100i128,
+        &payer_opt,
+        &tx_hash,
+    );
+    let mut raw = alloc_vec_bytes(msg.len() as usize);
+    msg.copy_into_slice(&mut raw);
+    let new_sig = BytesN::from_array(&h.env, &new_key.sign(&raw).to_bytes());
+
+    let receipt_id = h.client.settle_direct_deposit(
+        &muxed_id,
+        &100i128,
+        &payer_opt,
+        &tx_hash,
+        &new_sig,
+    );
+    assert_eq!(receipt_id, 1);
+    assert_eq!(h.token_client.balance(&r1), 100i128);
+}
+
+#[test]
+#[should_panic]
+fn test_real_auth_blocks_unauthenticated_create_link() {
+    let env = Env::default();
+    let contract_id = env.register(OrbitPayContract, ());
+    let client = OrbitPayContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
+    let creator = Address::generate(&env);
+    let token = Address::generate(&env);
+    let r1 = Address::generate(&env);
+    let attestor = BytesN::from_array(&env, &[1u8; 32]);
+
+    client.init(&admin, &attestor);
+    let splits = make_splits(&env, &[(&r1, 10_000, "Merchant")]);
+    // No mock_all_auths -> creator.require_auth() must panic!
+    client.create_link(
+        &creator,
+        &String::from_str(&env, "Unauthorized"),
+        &token,
+        &100i128,
+        &LinkMode::SingleInvoice,
+        &splits,
+        &0u64,
+    );
+}
+
+#[test]
+#[should_panic]
+fn test_real_auth_blocks_non_admin_set_attestor() {
+    let env = Env::default();
+    let contract_id = env.register(OrbitPayContract, ());
+    let client = OrbitPayContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
+    let attestor = BytesN::from_array(&env, &[1u8; 32]);
+    let new_attestor = BytesN::from_array(&env, &[2u8; 32]);
+
+    client.init(&admin, &attestor);
+    // No mock_all_auths -> admin.require_auth() must panic!
+    client.set_attestor(&new_attestor);
+}
+
+#[test]
+fn test_zero_loss_invariant_property_across_varied_splits() {
+    let h = setup();
+    let creator = Address::generate(&h.env);
+    let payer = Address::generate(&h.env);
+
+    let amounts = [
+        1i128,
+        7,
+        99,
+        101,
+        9_999,
+        123_456_789,
+        500_000_001,
+        99_999_999_999,
+    ];
+    let split_configs: &[&[u32]] = &[
+        &[10_000],
+        &[5_001, 4_999],
+        &[3_334, 3_333, 3_333],
+        &[4_111, 2_222, 1_999, 1_668],
+        &[1_250, 1_250, 1_250, 1_250, 1_250, 1_250, 1_250, 1_250],
+    ];
+
+    for (cfg_idx, cfg) in split_configs.iter().enumerate() {
+        let mut addrs = alloc::vec::Vec::new();
+        let mut splits = Vec::new(&h.env);
+        for (_i, bps) in cfg.iter().enumerate() {
+            let addr = Address::generate(&h.env);
+            splits.push_back(SplitRule {
+                recipient: addr.clone(),
+                bps: *bps,
+                label: String::from_str(&h.env, "R"),
+            });
+            addrs.push(addr);
+        }
+
+        let muxed_id = h.client.create_link(
+            &creator,
+            &String::from_str(&h.env, "Invariant"),
+            &h.token_id,
+            &0i128,
+            &LinkMode::ReusableLink,
+            &splits,
+            &0u64,
+        );
+        let w_address = MuxedAddress::new(h.contract_id.clone(), muxed_id);
+
+        for (amt_idx, amt) in amounts.iter().enumerate() {
+            h.token_admin.mint(&payer, amt);
+            let before_sum: i128 = addrs.iter().map(|a| h.token_client.balance(a)).sum();
+            h.client.pay_muxed(&payer, &w_address, amt);
+            let after_sum: i128 = addrs.iter().map(|a| h.token_client.balance(a)).sum();
+
+            assert_eq!(
+                after_sum - before_sum,
+                *amt,
+                "Invariant violated at cfg={} amt_idx={}",
+                cfg_idx,
+                amt_idx
+            );
+            assert_eq!(h.token_client.balance(&h.contract_id), 0);
+        }
+    }
 }

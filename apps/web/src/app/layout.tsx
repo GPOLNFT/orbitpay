@@ -58,7 +58,7 @@ export default function RootLayout({
                   Address Inspector
                 </a>
                 <a
-                  href="https://stellar.expert/explorer/testnet/contract/CD5MQNCPI65XUX6IYV6ZABMWMDMIO6XPRZRWPFIJA7WRUHRRAAMHVCDT"
+                  href="https://stellar.expert/explorer/testnet/contract/CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-indigo-600 transition-colors"

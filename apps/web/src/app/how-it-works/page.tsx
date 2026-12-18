@@ -24,22 +24,22 @@ import type { ProtocolStats } from "@/lib/stellar/types";
 const VERIFIED_PROOFS = [
   {
     label: "Soroban Contract Deployment",
-    tx: "ca6cf7f25bfa78b3802c2c05af3479176ffad56945fd7aa878c8ee87391608ea",
-    tag: "19.8 KB WASM",
+    tx: "607f2240312e60bc1b121cd3654fbe3357a5419f498049e10fb51b77f862ca7c",
+    tag: "22.1 KB WASM",
   },
   {
     label: "Rail A Atomic Checkout (Receipt #1)",
-    tx: "b197a84d7b8901e93d17033b7381cdb878794e8f11bd933c5c77fcc83ec408f6",
+    tx: "81ea13bd69f89e8e173d6e9c7c63eca990d50b0c76b105a006ede2271fa6dbb6",
     tag: "25 XLM Split 70/20/10",
   },
   {
     label: "Rail B Direct Wallet Transfer",
-    tx: "8283845aa25393aa3aa24065826b856d8bf0a42f7cd1c3906ac179b688d1f63a",
+    tx: "006d9b986f00b8aa567dc53f8cea100c4361d1bbb42ea603fa6817a0aed8f66b",
     tag: "10 XLM Zero Memo",
   },
   {
     label: "Rail B Verified Split Settlement (Receipt #2)",
-    tx: "85c74a168643dab354c7275c35cc50f19694904423c04a295c90085da5d00dea",
+    tx: "1e22d12cd4ef7729f0f9651195ad99cd07e5275a0c16e3285af1e4413711edb5",
     tag: "10 XLM Split 80/20",
   },
 ];
@@ -121,7 +121,7 @@ export default function HowItWorksPage() {
               Rust Tests
             </div>
             <div className="mt-2 font-mono text-3xl font-bold text-emerald-700">
-              14 / 14
+              20 / 20
             </div>
           </div>
         </div>

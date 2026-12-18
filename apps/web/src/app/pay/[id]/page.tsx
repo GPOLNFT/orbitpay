@@ -28,6 +28,7 @@ import {
   fetchLinkReceipts,
   fetchPaymentLink,
   payMuxedOnChain,
+  refundDirectDepositOnChain,
   sendDirectTransferToWOnChain,
   settleDirectDepositOnChain,
 } from "@/lib/stellar/contract";
@@ -67,6 +68,9 @@ export default function PayLinkPage() {
   const [settlingHash, setSettlingHash] = useState<string | null>(null);
   const [directError, setDirectError] = useState<string | null>(null);
   const [directSentHash, setDirectSentHash] = useState<string | null>(null);
+  const [manualTxHash, setManualTxHash] = useState("");
+  const [manualBusy, setManualBusy] = useState<"settle" | "refund" | null>(null);
+  const [refundTxHash, setRefundTxHash] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     if (!muxedId || !/^\d+$/.test(muxedId)) {
@@ -254,6 +258,72 @@ export default function PayLinkPage() {
       );
     } finally {
       setSettlingHash(null);
+    }
+  }
+
+  async function handleManualTx(action: "settle" | "refund") {
+    if (!link) return;
+    const cleaned = manualTxHash.trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(cleaned)) {
+      setDirectError("Please paste a valid 64-character hex transaction hash");
+      return;
+    }
+
+    setDirectError(null);
+    setRefundTxHash(null);
+    setManualBusy(action);
+    try {
+      const attRes = await fetch("/api/attest-deposit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          txHash: cleaned,
+          muxedId: link.muxedId,
+          mode: action,
+        }),
+      });
+      const att = await attRes.json();
+      if (!attRes.ok) {
+        throw new Error(att.error || "Could not verify transaction");
+      }
+
+      const { publicKey, signTx } = await ensureSigner();
+      if (action === "refund") {
+        const res = await refundDirectDepositOnChain({
+          submitter: publicKey,
+          muxedId: att.muxedId,
+          token: att.token,
+          amountStroops: BigInt(att.amount),
+          refundTo: att.refundTo,
+          depositTxHashHex: att.depositTxHash,
+          signatureHex: att.signatureHex,
+          signTx,
+        });
+        setRefundTxHash(res.txHash);
+      } else {
+        const settled = await settleDirectDepositOnChain({
+          submitter: publicKey,
+          muxedId: att.muxedId,
+          amountStroops: BigInt(att.amount),
+          payer: att.payer || null,
+          depositTxHashHex: att.depositTxHash,
+          signatureHex: att.signatureHex,
+          signTx,
+        });
+        setLastTx({
+          txHash: settled.txHash,
+          receiptId: settled.receiptId,
+          rail: "DirectMuxed",
+        });
+      }
+      setManualTxHash("");
+      await Promise.all([loadData(), scanDirectDeposits(), refreshBalance()]);
+    } catch (err) {
+      setDirectError(
+        err instanceof Error ? err.message : "Transaction processing failed"
+      );
+    } finally {
+      setManualBusy(null);
     }
   }
 
@@ -527,7 +597,7 @@ export default function PayLinkPage() {
                         previewStroops
                           ? stroopsToDisplay(previewStroops)
                           : customAmount
-                      } XLM with Demo Wallet`}
+                      } XLM with Free Demo Wallet`}
                 </button>
               </div>
             ) : (
@@ -628,6 +698,51 @@ export default function PayLinkPage() {
                     ))}
                   </div>
                 )}
+
+                {/* Manual TX Hash Recovery / Refund */}
+                <div className="pt-3 border-t border-stone-200/80 space-y-2.5">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Manual Transaction Recovery or Refund
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={manualTxHash}
+                      onChange={(e) => setManualTxHash(e.target.value)}
+                      placeholder="Paste 64-char Stellar TX hash"
+                      className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+                    />
+                    <button
+                      type="button"
+                      disabled={!canPay || manualBusy !== null}
+                      onClick={() => handleManualTx("settle")}
+                      className="rounded-xl bg-slate-950 hover:bg-indigo-600 disabled:opacity-50 text-white px-4 py-2.5 text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      {manualBusy === "settle" ? "Settling" : "Settle Split"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={manualBusy !== null}
+                      onClick={() => handleManualTx("refund")}
+                      className="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-50 text-slate-800 px-4 py-2.5 text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      {manualBusy === "refund" ? "Refunding" : "Refund Deposit"}
+                    </button>
+                  </div>
+                  {refundTxHash && (
+                    <div className="text-xs font-mono text-emerald-800 flex items-center justify-between bg-emerald-50 px-4 py-2.5 rounded-xl">
+                      <span>Refunded to sender ({truncateAddress(refundTxHash, 8, 6)})</span>
+                      <a
+                        href={explorerTxUrl(refundTxHash)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline inline-flex items-center gap-1 font-sans font-semibold"
+                      >
+                        Explorer <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

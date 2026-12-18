@@ -14,13 +14,14 @@ use soroban_sdk::{
 pub use errors::OrbitError;
 use split::{compute_zero_loss_payouts, validate_splits};
 pub use types::{
-    DataKey, LinkCancelledEvent, LinkCreatedEvent, LinkMode, LinkPaidEvent, LinkStatus,
-    PaymentLink, PaymentRail, PayoutEntry, ProtocolStats, Receipt, SplitRule,
+    DataKey, DirectRefundEvent, LinkCancelledEvent, LinkCreatedEvent, LinkMode, LinkPaidEvent,
+    LinkStatus, PaymentLink, PaymentRail, PayoutEntry, ProtocolStats, Receipt, SplitRule,
     INSTANCE_TTL_EXTEND_TO, INSTANCE_TTL_THRESHOLD, MAX_TITLE_LEN, PERSISTENT_TTL_EXTEND_TO,
     PERSISTENT_TTL_THRESHOLD, STARTING_MUXED_ID,
 };
 
 const ATTESTATION_DOMAIN: &[u8] = b"ORBITPAY_DIRECT_V1";
+const REFUND_DOMAIN: &[u8] = b"ORBITPAY_REFUND_V1";
 
 #[contract]
 pub struct OrbitPayContract;
@@ -237,6 +238,7 @@ impl OrbitPayContract {
             muxed_id,
             &link.token,
             amount,
+            &payer,
             &deposit_tx_hash,
         );
         env.crypto().ed25519_verify(&attestor, &message, &signature);
@@ -281,6 +283,69 @@ impl OrbitPayContract {
         Self::bump_instance(&env);
 
         Ok(receipt_id)
+    }
+
+    /// Refunds an unclaimed direct `W...` deposit back to its original sender when
+    /// the target link is missing, cancelled, expired, or already paid — ensuring
+    /// zero funds can ever be permanently trapped in the contract.
+    #[allow(clippy::too_many_arguments)]
+    pub fn refund_direct_deposit(
+        env: Env,
+        muxed_id: u64,
+        token: Address,
+        amount: i128,
+        refund_to: Address,
+        deposit_tx_hash: BytesN<32>,
+        signature: BytesN<64>,
+    ) -> Result<(), OrbitError> {
+        Self::ensure_initialized(&env)?;
+        if amount <= 0 {
+            return Err(OrbitError::InvalidAmount);
+        }
+
+        let tx_key = DataKey::SettledTx(deposit_tx_hash.clone());
+        if env.storage().persistent().has(&tx_key) {
+            return Err(OrbitError::TxAlreadySettled);
+        }
+
+        let attestor: BytesN<32> = env
+            .storage()
+            .instance()
+            .get(&DataKey::Attestor)
+            .ok_or(OrbitError::NotInitialized)?;
+
+        let message = Self::build_refund_message(
+            &env,
+            &env.current_contract_address(),
+            muxed_id,
+            &token,
+            amount,
+            &refund_to,
+            &deposit_tx_hash,
+        );
+        env.crypto().ed25519_verify(&attestor, &message, &signature);
+
+        let self_addr = env.current_contract_address();
+        let token_client = token::Client::new(&env, &token);
+        if token_client.balance(&self_addr) < amount {
+            return Err(OrbitError::InsufficientContractBalance);
+        }
+
+        token_client.transfer(&self_addr, &refund_to, &amount);
+
+        // Mark tx hash as settled (0 = refunded sentinel) to prevent double-refund or replay.
+        env.storage().persistent().set(&tx_key, &0u64);
+        Self::bump_persistent(&env, &tx_key);
+
+        DirectRefundEvent {
+            muxed_id,
+            refund_to,
+            token,
+            amount,
+        }
+        .publish(&env);
+
+        Ok(())
     }
 
     /// Cancels an active payment link. Only callable by its original creator.
@@ -415,6 +480,7 @@ impl OrbitPayContract {
         muxed_id: u64,
         token: &Address,
         amount: i128,
+        payer: &Option<Address>,
         deposit_tx_hash: &BytesN<32>,
     ) -> Bytes {
         let mut msg = Bytes::from_slice(env, ATTESTATION_DOMAIN);
@@ -422,6 +488,35 @@ impl OrbitPayContract {
         msg.append(&Bytes::from_slice(env, &muxed_id.to_be_bytes()));
         Self::append_address_ascii(env, &mut msg, token);
         msg.append(&Bytes::from_slice(env, &amount.to_be_bytes()));
+        match payer {
+            Some(p) => {
+                msg.append(&Bytes::from_slice(env, &[1u8]));
+                Self::append_address_ascii(env, &mut msg, p);
+            }
+            None => {
+                msg.append(&Bytes::from_slice(env, &[0u8]));
+            }
+        }
+        msg.append(&Bytes::from_slice(env, &deposit_tx_hash.to_array()));
+        msg
+    }
+
+    /// Pure helper for Rail B stuck-fund refund attestation canonical bytes.
+    pub fn build_refund_message(
+        env: &Env,
+        contract_addr: &Address,
+        muxed_id: u64,
+        token: &Address,
+        amount: i128,
+        refund_to: &Address,
+        deposit_tx_hash: &BytesN<32>,
+    ) -> Bytes {
+        let mut msg = Bytes::from_slice(env, REFUND_DOMAIN);
+        Self::append_address_ascii(env, &mut msg, contract_addr);
+        msg.append(&Bytes::from_slice(env, &muxed_id.to_be_bytes()));
+        Self::append_address_ascii(env, &mut msg, token);
+        msg.append(&Bytes::from_slice(env, &amount.to_be_bytes()));
+        Self::append_address_ascii(env, &mut msg, refund_to);
         msg.append(&Bytes::from_slice(env, &deposit_tx_hash.to_array()));
         msg
     }

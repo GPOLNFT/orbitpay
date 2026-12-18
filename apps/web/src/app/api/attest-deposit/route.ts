@@ -6,6 +6,7 @@ import { STELLAR_CONFIG } from "@/lib/stellar/config";
 export const dynamic = "force-dynamic";
 
 const ATTESTATION_DOMAIN = "ORBITPAY_DIRECT_V1";
+const REFUND_DOMAIN = "ORBITPAY_REFUND_V1";
 const ED25519_PKCS8_PREFIX = Buffer.from(
   "302e020100300506032b657004220420",
   "hex"
@@ -31,14 +32,39 @@ function buildAttestationMessage(params: {
   muxedId: bigint;
   tokenId: string;
   amount: bigint;
+  payer: string | null;
   txHashHex: string;
 }): Buffer {
+  const payerTag = params.payer
+    ? Buffer.concat([Buffer.from([1]), Buffer.from(params.payer, "ascii")])
+    : Buffer.from([0]);
+
   return Buffer.concat([
     Buffer.from(ATTESTATION_DOMAIN, "ascii"),
     Buffer.from(params.contractId, "ascii"),
     u64ToBEBytes(params.muxedId),
     Buffer.from(params.tokenId, "ascii"),
     i128ToBEBytes(params.amount),
+    payerTag,
+    Buffer.from(params.txHashHex, "hex"),
+  ]);
+}
+
+function buildRefundMessage(params: {
+  contractId: string;
+  muxedId: bigint;
+  tokenId: string;
+  amount: bigint;
+  refundTo: string;
+  txHashHex: string;
+}): Buffer {
+  return Buffer.concat([
+    Buffer.from(REFUND_DOMAIN, "ascii"),
+    Buffer.from(params.contractId, "ascii"),
+    u64ToBEBytes(params.muxedId),
+    Buffer.from(params.tokenId, "ascii"),
+    i128ToBEBytes(params.amount),
+    Buffer.from(params.refundTo, "ascii"),
     Buffer.from(params.txHashHex, "hex"),
   ]);
 }
@@ -51,7 +77,6 @@ function encodeContractIdField(
   if (rawId instanceof Uint8Array || Buffer.isBuffer(rawId)) {
     return StrKey.encodeContract(Buffer.from(rawId));
   }
-  // Handle wrapped ContractId / Hash objects from stellar-sdk v17 XDR
   const asObj = rawId as { value?: Uint8Array; toJSON?: () => unknown };
   if (asObj.value instanceof Uint8Array) {
     return StrKey.encodeContract(Buffer.from(asObj.value));
@@ -86,6 +111,7 @@ export async function POST(request: NextRequest) {
       .trim()
       .toLowerCase();
     const expectedMuxedId = String(body?.muxedId || "").trim();
+    const mode = body?.mode === "refund" ? "refund" : "settle";
 
     if (!/^[0-9a-f]{64}$/.test(txHash)) {
       return NextResponse.json(
@@ -110,13 +136,11 @@ export async function POST(request: NextRequest) {
       txInfo.events?.contractEventsXdr || []
     ).flat();
 
-    let matchedTransfer: {
-      tokenId: string;
-      from: string | null;
-      amount: bigint;
-      muxedId: bigint;
-    } | null = null;
-    let alreadyAtomicPaid = false;
+    let totalMatchedAmount = 0n;
+    let matchedTokenId: string | null = null;
+    let matchedFrom: string | null = null;
+    let matchedMuxedId: bigint | null = null;
+    const atomicPaidMuxedIds = new Set<string>();
 
     for (const ev of contractEvents) {
       const evContract = encodeContractIdField(ev.contractId);
@@ -132,8 +156,13 @@ export async function POST(request: NextRequest) {
         continue;
       }
 
-      if (evContract === contractId && topic0 === "link_paid_event") {
-        alreadyAtomicPaid = true;
+      // Track exact muxed_id settled atomically in this TX (avoids batch TX false positives)
+      if (evContract === contractId && topic0 === "link_paid_event" && topics.length >= 2) {
+        try {
+          atomicPaidMuxedIds.add(BigInt(scValToNative(topics[1])).toString());
+        } catch {
+          // ignore
+        }
       }
 
       if (topic0 === "transfer" && topics.length >= 3 && evContract) {
@@ -151,15 +180,15 @@ export async function POST(request: NextRequest) {
             const foundMuxedId = BigInt(data.to_muxed_id);
             const foundAmount = BigInt(data.amount);
             if (
-              !expectedMuxedId ||
-              foundMuxedId.toString() === expectedMuxedId
+              foundAmount > 0n &&
+              (!expectedMuxedId || foundMuxedId.toString() === expectedMuxedId)
             ) {
-              matchedTransfer = {
-                tokenId: evContract,
-                from: fromAddr,
-                amount: foundAmount,
-                muxedId: foundMuxedId,
-              };
+              if (matchedMuxedId === null || matchedMuxedId === foundMuxedId) {
+                matchedMuxedId = foundMuxedId;
+                matchedTokenId = evContract;
+                matchedFrom = fromAddr;
+                totalMatchedAmount += foundAmount;
+              }
             }
           }
         } catch {
@@ -168,17 +197,24 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (alreadyAtomicPaid) {
+    if (
+      matchedMuxedId !== null &&
+      atomicPaidMuxedIds.has(matchedMuxedId.toString())
+    ) {
       return NextResponse.json(
         {
           error:
-            "This transaction already settled atomically via Rail A (pay_muxed).",
+            "This deposit already settled atomically inside pay_muxed.",
         },
         { status: 409 }
       );
     }
 
-    if (!matchedTransfer || matchedTransfer.amount <= 0n) {
+    if (
+      matchedMuxedId === null ||
+      !matchedTokenId ||
+      totalMatchedAmount <= 0n
+    ) {
       return NextResponse.json(
         {
           error:
@@ -188,27 +224,55 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const message = buildAttestationMessage({
-      contractId,
-      muxedId: matchedTransfer.muxedId,
-      tokenId: matchedTransfer.tokenId,
-      amount: matchedTransfer.amount,
-      txHashHex: txHash,
-    });
-
     const privateKey = crypto.createPrivateKey({
       key: Buffer.concat([ED25519_PKCS8_PREFIX, Buffer.from(secretHex, "hex")]),
       format: "der",
       type: "pkcs8",
     });
 
+    if (mode === "refund") {
+      if (!matchedFrom) {
+        return NextResponse.json(
+          { error: "Original sender address not found on deposit event." },
+          { status: 400 }
+        );
+      }
+      const refundMsg = buildRefundMessage({
+        contractId,
+        muxedId: matchedMuxedId,
+        tokenId: matchedTokenId,
+        amount: totalMatchedAmount,
+        refundTo: matchedFrom,
+        txHashHex: txHash,
+      });
+      const signature = crypto.sign(null, refundMsg, privateKey);
+      return NextResponse.json({
+        mode: "refund",
+        muxedId: matchedMuxedId.toString(),
+        token: matchedTokenId,
+        amount: totalMatchedAmount.toString(),
+        refundTo: matchedFrom,
+        depositTxHash: txHash,
+        signatureHex: signature.toString("hex"),
+      });
+    }
+
+    const message = buildAttestationMessage({
+      contractId,
+      muxedId: matchedMuxedId,
+      tokenId: matchedTokenId,
+      amount: totalMatchedAmount,
+      payer: matchedFrom,
+      txHashHex: txHash,
+    });
     const signature = crypto.sign(null, message, privateKey);
 
     return NextResponse.json({
-      muxedId: matchedTransfer.muxedId.toString(),
-      token: matchedTransfer.tokenId,
-      amount: matchedTransfer.amount.toString(),
-      payer: matchedTransfer.from,
+      mode: "settle",
+      muxedId: matchedMuxedId.toString(),
+      token: matchedTokenId,
+      amount: totalMatchedAmount.toString(),
+      payer: matchedFrom,
       depositTxHash: txHash,
       signatureHex: signature.toString("hex"),
     });

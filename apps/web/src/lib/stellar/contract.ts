@@ -411,6 +411,37 @@ export async function settleDirectDepositOnChain(params: {
   };
 }
 
+/**
+ * Rail B refund: Returns an unclaimed direct `W...` deposit back to its original sender
+ * when the link is missing, cancelled, expired, or already paid.
+ */
+export async function refundDirectDepositOnChain(params: {
+  submitter: string;
+  muxedId: string;
+  token: string;
+  amountStroops: bigint;
+  refundTo: string;
+  depositTxHashHex: string;
+  signatureHex: string;
+  signTx: SignTransactionFn;
+}): Promise<{ txHash: string }> {
+  const contract = new Contract(getContractId());
+  const op = contract.call(
+    "refund_direct_deposit",
+    nativeToScVal(BigInt(params.muxedId), { type: "u64" }),
+    new Address(params.token).toScVal(),
+    nativeToScVal(params.amountStroops, { type: "i128" }),
+    new Address(params.refundTo).toScVal(),
+    nativeToScVal(Buffer.from(params.depositTxHashHex, "hex"), {
+      type: "bytes",
+    }),
+    nativeToScVal(Buffer.from(params.signatureHex, "hex"), { type: "bytes" })
+  );
+
+  const { txHash } = await submitAndWait(params.submitter, op, params.signTx);
+  return { txHash };
+}
+
 export function createKeypairSigner(secretKey: string): SignTransactionFn {
   const kp = Keypair.fromSecret(secretKey);
   return async (xdrString: string) => {

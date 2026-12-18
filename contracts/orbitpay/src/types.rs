@@ -137,3 +137,14 @@ pub struct LinkCancelledEvent {
     #[topic]
     pub creator: Address,
 }
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DirectRefundEvent {
+    #[topic]
+    pub muxed_id: u64,
+    #[topic]
+    pub refund_to: Address,
+    pub token: Address,
+    pub amount: i128,
+}

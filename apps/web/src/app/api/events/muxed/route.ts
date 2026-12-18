@@ -51,8 +51,8 @@ export async function GET(request: NextRequest) {
 
     const server = new rpc.Server(STELLAR_CONFIG.rpcUrl, { allowHttp: false });
     const latest = await server.getLatestLedger();
-    // Look back ~2000 ledgers (~2.7 hours) — fast & covers active demo sessions
-    const startLedger = Math.max(1, latest.sequence - 2000);
+    // Look back ~10,000 ledgers (~14 hours) to surface older direct W... deposits
+    const startLedger = Math.max(1, latest.sequence - 10000);
 
     // Fetch SAC transfer events targeting our OrbitPay contract
     const transferSym = nativeToScVal("transfer", { type: "symbol" }).toXDR(

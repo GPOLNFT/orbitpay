@@ -10,7 +10,7 @@ This file provides concise, deterministic commands for judges, automated evaluat
 
 ## One-Command Demo Startup (Web App)
 
-The web app connects directly to the live **Stellar Testnet** contract (`CD5MQNCPI65XUX6IYV6ZABMWMDMIO6XPRZRWPFIJA7WRUHRRAAMHVCDT`) using public Testnet RPC (`https://soroban-testnet.stellar.org`).
+The web app connects directly to the live **Stellar Testnet** contract (`CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4`) using public Testnet RPC (`https://soroban-testnet.stellar.org`).
 
 ```bash
 cd apps/web
@@ -21,11 +21,11 @@ npm run dev
 
 Open **http://localhost:3000**.
 
-> **Zero-Extension Testing:** Click **Connect Wallet → Instant Testnet Wallet (1-Click)** to generate a browser Testnet keypair auto-funded with 10,000 XLM via Stellar Friendbot. You can immediately create new `W...` payment links (`/create`) and execute live atomic CAP-0084 split payments (`/pay/100001`).
+> **Zero-Extension Testing:** Click **Connect → Free Demo Wallet** to generate a per-browser ephemeral Testnet keypair auto-funded with 10,000 test XLM via Stellar Friendbot. You can immediately create new `W...` payment links (`/create`) and execute live atomic CAP-0084 split payments (`/pay/100001`).
 
 ## Smart Contract Verification Commands
 
-Run all 14 unit & security tests (zero-loss stroop arithmetic, CAP-0084 `MuxedAddress` validation, Ed25519 attestation & replay protection):
+Run all 20 unit, real-auth, refund, rotation, and property invariant tests:
 
 ```bash
 cargo test
@@ -44,7 +44,7 @@ stellar contract build --optimize
 | `NEXT_PUBLIC_STELLAR_NETWORK` | Yes | `TESTNET` |
 | `NEXT_PUBLIC_STELLAR_RPC_URL` | Yes | `https://soroban-testnet.stellar.org` |
 | `NEXT_PUBLIC_STELLAR_HORIZON_URL` | Yes | `https://horizon-testnet.stellar.org` |
-| `NEXT_PUBLIC_ORBITPAY_CONTRACT_ID` | Yes | Deployed Testnet contract ID (`CD5MQNCPI65XUX6IYV6ZABMWMDMIO6XPRZRWPFIJA7WRUHRRAAMHVCDT`) |
+| `NEXT_PUBLIC_ORBITPAY_CONTRACT_ID` | Yes | Deployed Testnet contract ID (`CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4`) |
 | `NEXT_PUBLIC_XLM_SAC_ID` | Yes | Testnet native XLM SAC (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`) |
 | `ORBITPAY_ATTESTOR_SECRET_HEX` | Optional (Rail B only) | 64-char hex Ed25519 seed matching the contract's on-chain `attestor_pubkey`. Required only if self-hosting the Rail B `/api/attest-deposit` endpoint. |
 
