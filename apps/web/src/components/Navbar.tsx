@@ -46,7 +46,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-colors backdrop-blur-xl border-b ${
+      className={`sticky top-0 z-40 backdrop-blur-xl border-b ${
         isDarkHeader
           ? "bg-[#080C16]/92 border-white/12 text-white"
           : "bg-[#FAF9F5]/92 border-stone-300/70 text-slate-950"
@@ -90,7 +90,11 @@ export function Navbar() {
               </defs>
             </svg>
           </div>
-          <span className="text-[28px] sm:text-[30px] font-extrabold tracking-[-0.035em] leading-none">
+          <span
+            className={`text-[28px] sm:text-[30px] font-extrabold tracking-[-0.035em] leading-none ${
+              isDarkHeader ? "text-white" : "text-slate-950"
+            }`}
+          >
             Orbit
             <span className={isDarkHeader ? "text-emerald-400" : "text-indigo-600"}>
               Pay
@@ -232,7 +236,7 @@ export function Navbar() {
                 type="button"
                 disabled={connecting}
                 onClick={() => setMenuOpen((o) => !o)}
-                className={`inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-[15px] font-bold shadow-sm transition-all cursor-pointer disabled:opacity-60 ${
+                className={`inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-[15px] font-bold shadow-sm cursor-pointer disabled:opacity-60 ${
                   isDarkHeader
                     ? "bg-white hover:bg-emerald-300 text-slate-950"
                     : "bg-slate-950 hover:bg-indigo-600 text-white"

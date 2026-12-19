@@ -157,7 +157,19 @@ html.dark main .bg-\[\#FAF9F5\],
 html.dark main .bg-\[\#F1EFE9\],
 html.dark main .bg-\[\#ECEAE3\],
 html.dark main .bg-\[\#F2F0EA\] {
-  background-color: #0b1120;
+  background-color: #162038;
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html.dark main .bg-slate-100 {
+  background-color: #162038;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark main .bg-white.text-slate-950 {
+  background-color: #f8fafc;
+  color: #020617;
 }
 
 html.dark main .obsidian-hero .bg-\[\#FAF9F5\] {
