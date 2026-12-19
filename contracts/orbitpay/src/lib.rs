@@ -308,6 +308,19 @@ impl OrbitPayContract {
             return Err(OrbitError::TxAlreadySettled);
         }
 
+        // Prevent refunding deposits on active, non-expired links (use settle_direct_deposit instead).
+        if let Some(link) = env
+            .storage()
+            .persistent()
+            .get::<DataKey, PaymentLink>(&DataKey::Link(muxed_id))
+        {
+            let not_expired =
+                link.expires_at == 0 || env.ledger().timestamp() <= link.expires_at;
+            if link.status == LinkStatus::Active && not_expired {
+                return Err(OrbitError::LinkStillActive);
+            }
+        }
+
         let attestor: BytesN<32> = env
             .storage()
             .instance()

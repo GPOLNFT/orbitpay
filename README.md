@@ -5,7 +5,7 @@
 Built for **Stellar Hacks: Full Orbit (December 14–29, 2026)**.
 
 **Live Demo:** https://orbitpay-stellar.vercel.app  
-**Contract (Stellar Testnet):** [`CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4`](https://stellar.expert/explorer/testnet/contract/CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4)
+**Contract (Stellar Testnet):** [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN)
 
 ---
 
@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** — click **Start / Connect → Free Instant Demo Wallet** to try creating a link and completing a real Stellar Testnet split payment in 15 seconds (no browser extension required).
+Open **http://localhost:3000** — click **Connect → Free Demo Wallet** to try creating a link and completing a real Stellar Testnet split payment in 15 seconds (no browser extension required).
 
 * **Consumer UI:** `/` (Overview), `/create` (Payment Link Builder), `/pay/[id]` (Hosted Checkout), `/explore` (Live Activity & Receipts)
 * **Technical Methodology & Developer Tools:** `/how-it-works` (Protocol 30 Architecture) & `/inspector` (`W...` Address Byte Decoder/Encoder)
@@ -61,7 +61,7 @@ OrbitPay keeps the end-user experience as simple as Stripe while using **Stellar
 * **Rail B Attestor Scope, Signed Payer & Refund Protection:**
   * **Why an attestor is needed:** Under CAP-0084, a raw SAC transfer to `W...` does not invoke a callback on the receiving contract. Without verification, a malicious caller could claim someone else's `W...` deposit for their own link or spoof the receipt's `payer`.
   * **On-chain safeguards:** The contract verifies an Ed25519 signature over `(ORBITPAY_DIRECT_V1 || contract_id || muxed_id || token || amount || payer || deposit_tx_hash)`, checks `token_client.balance(self) >= amount`, and records `SettledTx(deposit_tx_hash)` in persistent storage to block replay attacks.
-  * **Stuck-fund rescue (`refund_direct_deposit`):** If someone sends a raw `W...` deposit to a cancelled, expired, already-paid, or non-existent link, the attestor signs a separate `ORBITPAY_REFUND_V1` proof and `refund_direct_deposit` returns the exact amount back to the original sender with replay protection — ensuring funds are never permanently locked.
+  * **Stuck-fund rescue (`refund_direct_deposit`):** If someone sends a raw `W...` deposit to a cancelled, expired, already-paid, or non-existent link, the attestor signs a separate `ORBITPAY_REFUND_V1` proof and `refund_direct_deposit` returns the exact amount back to the original sender with replay protection. Both the contract (`LinkStillActive`) and `/api/attest-deposit` enforce that active, non-expired links cannot be refunded — ensuring funds are never permanently locked while protecting merchants from premature refunds.
   * **Key rotation & compromise:** The contract admin can rotate the attestor key at any time via `set_attestor(new_attestor_pubkey)` without redeploying. Compromising the attestor cannot drain already-settled payouts (split funds leave the contract immediately) and only affects unsettled direct `W...` deposits currently sitting in the contract.
 * **Demo Wallet Security Model (`Free Demo Wallet`):**
   * Generates a **per-browser ephemeral `Keypair.random()`** client-side in `localStorage` (`orbitpay_quick_testnet_secret_v1`), funded solely with Testnet Friendbot XLM.
@@ -73,20 +73,20 @@ OrbitPay keeps the end-user experience as simple as Stripe while using **Stellar
 
 | Proof | Testnet Reference |
 | :--- | :--- |
-| **OrbitPay Contract ID** | [`CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4`](https://stellar.expert/explorer/testnet/contract/CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4) |
-| **Contract Deploy TX** | [`607f2240312e60bc1b121cd3654fbe3357a5419f498049e10fb51b77f862ca7c`](https://stellar.expert/explorer/testnet/tx/607f2240312e60bc1b121cd3654fbe3357a5419f498049e10fb51b77f862ca7c) |
-| **Contract Init TX** | [`854bfe58f09d0aabbc94f5abd9db7002efa556ef61906ffadedbbc627d9572f7`](https://stellar.expert/explorer/testnet/tx/854bfe58f09d0aabbc94f5abd9db7002efa556ef61906ffadedbbc627d9572f7) |
-| **Rail A Atomic Split TX (`Receipt #1`)** | [`81ea13bd69f89e8e173d6e9c7c63eca990d50b0c76b105a006ede2271fa6dbb6`](https://stellar.expert/explorer/testnet/tx/81ea13bd69f89e8e173d6e9c7c63eca990d50b0c76b105a006ede2271fa6dbb6) — 25 XLM split 70/20/10 (`17.5 / 5 / 2.5 XLM`) |
-| **Rail B Direct `W...` Deposit TX** | [`006d9b986f00b8aa567dc53f8cea100c4361d1bbb42ea603fa6817a0aed8f66b`](https://stellar.expert/explorer/testnet/tx/006d9b986f00b8aa567dc53f8cea100c4361d1bbb42ea603fa6817a0aed8f66b) — Raw 10 XLM SAC transfer to `W...` (zero memo) |
-| **Rail B Attested Settlement TX (`Receipt #2`)** | [`1e22d12cd4ef7729f0f9651195ad99cd07e5275a0c16e3285af1e4413711edb5`](https://stellar.expert/explorer/testnet/tx/1e22d12cd4ef7729f0f9651195ad99cd07e5275a0c16e3285af1e4413711edb5) — Ed25519 verified (with signed `payer`) + 80/20 split (`8 / 2 XLM`) |
+| **OrbitPay Contract ID** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) |
+| **Contract Deploy TX** | [`2bf15582e5a515bbfa82771b4c1e0c2cc86a553627ac5ff8369867d6cd6a7db4`](https://stellar.expert/explorer/testnet/tx/2bf15582e5a515bbfa82771b4c1e0c2cc86a553627ac5ff8369867d6cd6a7db4) |
+| **Contract Init TX** | [`df48976c0802921bee4dcacafb84afd6cfe63e3604ee9fcce30954cbdcfc99b4`](https://stellar.expert/explorer/testnet/tx/df48976c0802921bee4dcacafb84afd6cfe63e3604ee9fcce30954cbdcfc99b4) |
+| **Rail A Atomic Split TX (`Receipt #1`)** | [`f973371467952cf745e6be26d6dad5bc70617169d45419f605e974507d5d8cce`](https://stellar.expert/explorer/testnet/tx/f973371467952cf745e6be26d6dad5bc70617169d45419f605e974507d5d8cce) — 25 XLM split 70/20/10 (`17.5 / 5 / 2.5 XLM`) |
+| **Rail B Direct `W...` Deposit TX** | [`896249d01d820cc7d473f5ea1d2084da096ddb961714095d7e9da77a319cdbf6`](https://stellar.expert/explorer/testnet/tx/896249d01d820cc7d473f5ea1d2084da096ddb961714095d7e9da77a319cdbf6) — Raw 10 XLM SAC transfer to `W...` (zero memo) |
+| **Rail B Attested Settlement TX (`Receipt #2`)** | [`efa82e7042fe6e7de2291ab7d3da9b3fda8f68ab919f572a9910d58c2d64acb1`](https://stellar.expert/explorer/testnet/tx/efa82e7042fe6e7de2291ab7d3da9b3fda8f68ab919f572a9910d58c2d64acb1) — Ed25519 verified (with signed `payer`) + 80/20 split (`8 / 2 XLM`) |
 
 ---
 
 ## Smart Contract Tests & Build
 
 ```bash
-cargo test                        # 20/20 unit, auth, refund & property invariant tests passing
-stellar contract build --optimize # 22.1 KB optimized WASM (Soroban SDK 30.0.0)
+cargo test                        # 21/21 unit, auth, refund & property invariant tests passing
+stellar contract build --optimize # 22.2 KB optimized WASM (Soroban SDK 30.0.0)
 npm --prefix apps/web run lint    # TypeScript strict check
 .\scripts\deploy-testnet.ps1      # Deploy & initialize your own Testnet instance
 ```

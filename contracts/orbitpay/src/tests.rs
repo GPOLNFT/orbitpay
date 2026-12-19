@@ -752,6 +752,44 @@ fn test_rail_b_refund_rescues_stuck_deposit_and_blocks_replay() {
 }
 
 #[test]
+fn test_rail_b_refund_rejected_on_active_link() {
+    let h = setup();
+    let creator = Address::generate(&h.env);
+    let sender = Address::generate(&h.env);
+    let r1 = Address::generate(&h.env);
+    h.token_admin.mint(&sender, &200i128);
+
+    let splits = make_splits(&h.env, &[(&r1, 10_000, "Merchant")]);
+    let muxed_id = h.client.create_link(
+        &creator,
+        &String::from_str(&h.env, "Active Link"),
+        &h.token_id,
+        &200i128,
+        &LinkMode::SingleInvoice,
+        &splits,
+        &0u64,
+    );
+
+    let w_address = MuxedAddress::new(h.contract_id.clone(), muxed_id);
+    h.token_client.transfer(&sender, &w_address, &200i128);
+
+    let tx_hash = BytesN::from_array(&h.env, &[0x88u8; 32]);
+    let refund_sig = sign_refund(&h, muxed_id, 200i128, &sender, &tx_hash);
+
+    assert_eq!(
+        h.client.try_refund_direct_deposit(
+            &muxed_id,
+            &h.token_id,
+            &200i128,
+            &sender,
+            &tx_hash,
+            &refund_sig,
+        ),
+        Err(Ok(OrbitError::LinkStillActive))
+    );
+}
+
+#[test]
 fn test_set_attestor_rotation() {
     let h = setup();
     let creator = Address::generate(&h.env);

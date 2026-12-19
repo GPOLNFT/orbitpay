@@ -73,7 +73,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       const w: ConnectedWallet = {
         kind: "quick-testnet",
         publicKey: saved.publicKey,
-        label: "Instant Testnet Wallet",
+        label: "Free Demo Wallet",
       };
       setWallet(w);
       fetchBalanceFor(saved.publicKey);
@@ -110,7 +110,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       const connected: ConnectedWallet = {
         kind: "quick-testnet",
         publicKey: quick.publicKey,
-        label: "Instant Testnet Wallet",
+        label: "Free Demo Wallet",
       };
       setWallet(connected);
       await fetchBalanceFor(quick.publicKey);

@@ -24,4 +24,5 @@ pub enum OrbitError {
     MathOverflow = 18,
     ReceiptNotFound = 19,
     InvalidExpiry = 20,
+    LinkStillActive = 21,
 }

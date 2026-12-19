@@ -722,7 +722,12 @@ export default function PayLinkPage() {
                     </button>
                     <button
                       type="button"
-                      disabled={manualBusy !== null}
+                      disabled={canPay || manualBusy !== null}
+                      title={
+                        canPay
+                          ? "Refund is only available if the link is cancelled, expired, or closed"
+                          : "Refund unclaimed direct deposit to original sender"
+                      }
                       onClick={() => handleManualTx("refund")}
                       className="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-50 text-slate-800 px-4 py-2.5 text-xs font-bold cursor-pointer shrink-0"
                     >

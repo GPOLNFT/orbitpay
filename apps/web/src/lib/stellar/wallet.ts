@@ -89,7 +89,7 @@ export async function connectFreighterWallet(): Promise<ConnectedWallet> {
   return {
     kind: "freighter",
     publicKey: access.address,
-    label: "Freighter / Varial",
+    label: "Freighter Wallet",
   };
 }
 

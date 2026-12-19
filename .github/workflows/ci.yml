@@ -16,10 +16,16 @@ jobs:
         with:
           targets: wasm32v1-none
       - uses: Swatinem/rust-cache@v2
-      - name: Run 20 Rust unit & security tests
+      - name: Install Stellar CLI v30.0.1
+        run: |
+          curl -fsSL https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz -o stellar-cli.tar.gz
+          tar -xzf stellar-cli.tar.gz
+          sudo mv stellar /usr/local/bin/stellar
+          stellar --version
+      - name: Run 21 Rust unit & security tests
         run: cargo test
-      - name: Build release WASM target
-        run: cargo build --manifest-path contracts/orbitpay/Cargo.toml --target wasm32v1-none --release
+      - name: Build optimized Soroban WASM
+        run: stellar contract build --optimize
 
   web-app:
     name: Next.js TypeScript & Production Build
@@ -43,6 +49,6 @@ jobs:
           NEXT_PUBLIC_STELLAR_NETWORK: TESTNET
           NEXT_PUBLIC_STELLAR_RPC_URL: https://soroban-testnet.stellar.org
           NEXT_PUBLIC_STELLAR_HORIZON_URL: https://horizon-testnet.stellar.org
-          NEXT_PUBLIC_ORBITPAY_CONTRACT_ID: CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4
+          NEXT_PUBLIC_ORBITPAY_CONTRACT_ID: CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN
           NEXT_PUBLIC_XLM_SAC_ID: CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
         run: npm run build

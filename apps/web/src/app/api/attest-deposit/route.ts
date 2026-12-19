@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { StrKey, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { STELLAR_CONFIG } from "@/lib/stellar/config";
+import { fetchPaymentLink } from "@/lib/stellar/contract";
 
 export const dynamic = "force-dynamic";
 
@@ -236,6 +237,22 @@ export async function POST(request: NextRequest) {
           { error: "Original sender address not found on deposit event." },
           { status: 400 }
         );
+      }
+
+      const existingLink = await fetchPaymentLink(matchedMuxedId.toString());
+      if (existingLink) {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const notExpired =
+          existingLink.expiresAt === 0 || nowSec <= existingLink.expiresAt;
+        if (existingLink.status === "Active" && notExpired) {
+          return NextResponse.json(
+            {
+              error:
+                "Cannot refund while the payment link is still Active. Use Settle Split instead.",
+            },
+            { status: 409 }
+          );
+        }
       }
       const refundMsg = buildRefundMessage({
         contractId,

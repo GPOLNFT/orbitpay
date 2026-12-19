@@ -10,7 +10,7 @@ This file provides concise, deterministic commands for judges, automated evaluat
 
 ## One-Command Demo Startup (Web App)
 
-The web app connects directly to the live **Stellar Testnet** contract (`CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4`) using public Testnet RPC (`https://soroban-testnet.stellar.org`).
+The web app connects directly to the live **Stellar Testnet** contract (`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`) using public Testnet RPC (`https://soroban-testnet.stellar.org`).
 
 ```bash
 cd apps/web
@@ -25,7 +25,7 @@ Open **http://localhost:3000**.
 
 ## Smart Contract Verification Commands
 
-Run all 20 unit, real-auth, refund, rotation, and property invariant tests:
+Run all 21 unit, real-auth, refund, rotation, and property invariant tests:
 
 ```bash
 cargo test
@@ -44,7 +44,7 @@ stellar contract build --optimize
 | `NEXT_PUBLIC_STELLAR_NETWORK` | Yes | `TESTNET` |
 | `NEXT_PUBLIC_STELLAR_RPC_URL` | Yes | `https://soroban-testnet.stellar.org` |
 | `NEXT_PUBLIC_STELLAR_HORIZON_URL` | Yes | `https://horizon-testnet.stellar.org` |
-| `NEXT_PUBLIC_ORBITPAY_CONTRACT_ID` | Yes | Deployed Testnet contract ID (`CAICCH5IUXUMVZ22QIBS6WDOHE6NHBIBJ7OJKGOT7TFJTVWW4NDDENC4`) |
+| `NEXT_PUBLIC_ORBITPAY_CONTRACT_ID` | Yes | Deployed Testnet contract ID (`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`) |
 | `NEXT_PUBLIC_XLM_SAC_ID` | Yes | Testnet native XLM SAC (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`) |
 | `ORBITPAY_ATTESTOR_SECRET_HEX` | Optional (Rail B only) | 64-char hex Ed25519 seed matching the contract's on-chain `attestor_pubkey`. Required only if self-hosting the Rail B `/api/attest-deposit` endpoint. |
 
