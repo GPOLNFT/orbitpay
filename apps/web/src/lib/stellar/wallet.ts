@@ -75,7 +75,7 @@ export async function connectFreighterWallet(): Promise<ConnectedWallet> {
   const conn = await isConnected();
   if (!conn.isConnected) {
     throw new Error(
-      "Freighter / Varial wallet extension not detected. Install Freighter or use Instant Testnet Wallet."
+      "Freighter / Varial wallet extension not detected. Install Freighter or use Free Demo Wallet."
     );
   }
   const access = await requestAccess();

@@ -138,7 +138,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const getSigner = useCallback(() => {
     if (!wallet) {
-      throw new Error("Connect a wallet or Instant Testnet Wallet first.");
+      throw new Error("Connect a wallet or Free Demo Wallet first.");
     }
     return getWalletSigner(wallet);
   }, [wallet]);

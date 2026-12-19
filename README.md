@@ -97,5 +97,5 @@ See [AGENTS.md](./AGENTS.md) for machine-readable run instructions and environme
 
 - All smart contract interactions, `W...` addresses, split payouts, and receipts are **100% live on Stellar Testnet** — nothing is mocked.
 - **Testnet Configuration:** Frontend network passphrase and Stellar Expert links are currently configured for **Stellar Testnet** (`CDLZFC...` native XLM SAC). The Soroban contract itself is token-agnostic and works with any SEP-41 / SAC token (such as USDC or EURC).
-- **Rail B Trust Scope:** Rail A requires zero off-chain trust. Rail B uses a single Ed25519 attestor key with `set_attestor` rotation and `refund_direct_deposit` rescue; a multi-sig/threshold attestor is planned for mainnet deployment.
+- **Rail B Trust Scope & Batch TX Assumption:** Rail A requires zero off-chain trust. Rail B uses a single Ed25519 attestor key with `set_attestor` rotation and `refund_direct_deposit` rescue (a multi-sig/threshold attestor is planned for mainnet), and assumes one `W...` deposit target/sender per external transaction hash (`SettledTx` is keyed by `tx_hash`).
 - **Storage TTL:** Persistent links and receipts extend TTL to ~180 days on write (`3,110,400` ledgers); mainnet production would add a `RestoreFootprint` UI helper for dormant entries older than 6 months.
