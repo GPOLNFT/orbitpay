@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { Navbar } from "@/components/Navbar";
 
 const inter = Inter({
@@ -29,11 +30,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen flex flex-col bg-[#F1EFE9] text-[#0F172A]">
-        <WalletProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <footer className="border-t border-stone-300/70 bg-[#FAF9F5] mt-24">
+      <body className="min-h-screen flex flex-col bg-[#F1EFE9] text-[#0F172A] transition-colors">
+        <ThemeProvider>
+          <WalletProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <footer className="border-t border-stone-300/70 bg-[#FAF9F5] mt-24 transition-colors">
             <div className="max-w-6xl mx-auto px-6 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-5 text-sm text-slate-700">
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
@@ -69,6 +71,7 @@ export default function RootLayout({
             </div>
           </footer>
         </WalletProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

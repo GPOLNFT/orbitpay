@@ -6,10 +6,13 @@ import { useState } from "react";
 import {
   ChevronDown,
   LogOut,
+  Moon,
   RefreshCw,
   Sparkles,
+  Sun,
   Wallet,
 } from "lucide-react";
+import { useTheme } from "./ThemeProvider";
 import { useWallet } from "./WalletProvider";
 import { truncateAddress } from "@/lib/stellar/config";
 
@@ -22,7 +25,9 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const { theme, toggleTheme } = useTheme();
   const isDarkHeader =
+    theme === "dark" ||
     pathname === "/" ||
     pathname === "/how-it-works" ||
     pathname.startsWith("/pay/");
@@ -128,8 +133,25 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right: Larger Legible Wallet Pill */}
+        {/* Right: Theme Toggle + Larger Legible Wallet Pill */}
         <div className="relative flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
+            title={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
+            className={`h-11 w-11 rounded-full flex items-center justify-center border transition-all cursor-pointer shrink-0 ${
+              isDarkHeader
+                ? "bg-white/[0.08] border-white/15 text-slate-100 hover:bg-white/[0.15]"
+                : "bg-[#ECEAE3] border-stone-300/80 text-slate-800 hover:bg-stone-200/80"
+            }`}
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
           {wallet ? (
             <div className="relative">
               <button
