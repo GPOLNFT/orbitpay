@@ -282,20 +282,20 @@ export async function createPaymentLinkOnChain(params: {
 
   const splitsScVal = xdr.ScVal.scvVec(
     params.splits.map((s) =>
-      nativeToScVal(
-        {
-          bps: nativeToScVal(s.bps, { type: "u32" }),
-          label: nativeToScVal(s.label, { type: "string" }),
-          recipient: new Address(s.recipient).toScVal(),
-        },
-        {
-          type: {
-            bps: ["u32"],
-            label: ["string"],
-            recipient: ["address"],
-          } as never,
-        }
-      )
+      xdr.ScVal.scvMap([
+        new xdr.ScMapEntry({
+          key: xdr.ScVal.scvSymbol("bps"),
+          val: nativeToScVal(s.bps, { type: "u32" }),
+        }),
+        new xdr.ScMapEntry({
+          key: xdr.ScVal.scvSymbol("label"),
+          val: nativeToScVal(s.label, { type: "string" }),
+        }),
+        new xdr.ScMapEntry({
+          key: xdr.ScVal.scvSymbol("recipient"),
+          val: new Address(s.recipient).toScVal(),
+        }),
+      ])
     )
   );
 
