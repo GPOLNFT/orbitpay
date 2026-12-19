@@ -13,10 +13,11 @@ Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
 | What to Check | Direct Link / Command |
 | :--- | :--- |
 | **1. Live Web App (Testnet)** | https://orbitpay-stellar.vercel.app |
-| **2. Instant 1-Click Test** | Open [`/pay/100001`](https://orbitpay-stellar.vercel.app/pay/100001) or [`/pay/100003`](https://orbitpay-stellar.vercel.app/pay/100003) and click **Pay with Free Demo Wallet** (auto-funds 10,000 test XLM, no extension needed) |
-| **3. Contract & Proofs** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) · [Architecture & 4 Verified TXs](https://orbitpay-stellar.vercel.app/how-it-works) |
-| **4. Run All 21 Contract Tests** | `cargo test` (`21/21` passing: unit, real-auth, refund guard, rotation, property invariants) |
-| **5. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web run build` (Green GitHub Actions CI) |
+| **2. 73-Second Demo Video & X Post** | [Watch Demo on YouTube](https://youtu.be/kG8_vfY36r0) · [X Announcement](https://x.com/gvnplt/status/2134413694964486518) |
+| **3. Instant 1-Click Test** | Open [`/pay/100001`](https://orbitpay-stellar.vercel.app/pay/100001) or [`/pay/100003`](https://orbitpay-stellar.vercel.app/pay/100003) and click **Pay with Free Demo Wallet** (auto-funds 10,000 test XLM, no extension needed) |
+| **4. Contract & Proofs** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) · [Architecture & 4 Verified TXs](https://orbitpay-stellar.vercel.app/how-it-works) |
+| **5. Run All 21 Contract Tests** | `cargo test` (`21/21` passing: unit, real-auth, refund guard, rotation, property invariants) |
+| **6. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web run build` (Green GitHub Actions CI) |
 
 ---
 
