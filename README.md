@@ -1,11 +1,22 @@
 # OrbitPay
 
-> **One-sentence pitch:** OrbitPay lets freelancers, agencies, and teams get paid on Stellar with one shareable link per invoice — **no memo ever required** — and automatically splits every payment across partners, contractors, or tax vaults the instant it arrives.
+[![OrbitPay CI](https://github.com/GPOLNFT/orbitpay/actions/workflows/ci.yml/badge.svg)](https://github.com/GPOLNFT/orbitpay/actions/workflows/ci.yml)
 
-Built for **Stellar Hacks: Full Orbit (December 14–29, 2026)**.
+> **One-sentence pitch:** OrbitPay lets freelancers, agencies, and teams get paid on Stellar with one shareable link per invoice, with zero memos required, and automatically splits every payment across partners, contractors, or tax vaults the instant it arrives.
 
-**Live Demo:** https://orbitpay-stellar.vercel.app  
-**Contract (Stellar Testnet):** [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN)
+Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
+
+---
+
+## Judges Start Here (60-Second Verification)
+
+| What to Check | Direct Link / Command |
+| :--- | :--- |
+| **1. Live Web App (Testnet)** | https://orbitpay-stellar.vercel.app |
+| **2. Instant 1-Click Test** | Open [`/pay/100001`](https://orbitpay-stellar.vercel.app/pay/100001) or [`/pay/100003`](https://orbitpay-stellar.vercel.app/pay/100003) and click **Pay with Free Demo Wallet** (auto-funds 10,000 test XLM, no extension needed) |
+| **3. Contract & Proofs** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) · [Architecture & 4 Verified TXs](https://orbitpay-stellar.vercel.app/how-it-works) |
+| **4. Run All 21 Contract Tests** | `cargo test` (`21/21` passing: unit, real-auth, refund guard, rotation, property invariants) |
+| **5. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web run build` (Green GitHub Actions CI) |
 
 ---
 
