@@ -13,10 +13,10 @@ Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
 | What to Check | Direct Link / Command |
 | :--- | :--- |
 | **1. Live Web App (Testnet)** | https://orbitpay-stellar.vercel.app |
-| **2. 73-Second Demo Video & X Post** | [Watch Demo on YouTube](https://youtu.be/kG8_vfY36r0) · [X Announcement](https://x.com/gvnplt/status/2134413694964486518) |
+| **2. 73-Second Demo Video & X Post** | [Watch Demo on YouTube](https://youtu.be/kG8_vfY36r0) \| [X Announcement](https://x.com/gvnplt/status/2134413694964486518) |
 | **3. Instant 1-Click Test** | Open [`/pay/100001`](https://orbitpay-stellar.vercel.app/pay/100001) or [`/pay/100003`](https://orbitpay-stellar.vercel.app/pay/100003) and click **Pay with Free Demo Wallet** (auto-funds 10,000 test XLM, no extension needed) |
-| **4. Contract & Proofs** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) · [Architecture & 4 Verified TXs](https://orbitpay-stellar.vercel.app/how-it-works) |
-| **5. Run All 21 Contract Tests** | `cargo test` (`21/21` passing: unit, real-auth, refund guard, rotation, property invariants) |
+| **4. Contract & Proofs** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) \| [Architecture & 6 Verified TXs](https://orbitpay-stellar.vercel.app/how-it-works) |
+| **5. Run All 45 Automated Tests** | `cargo test` (`21/21` Rust unit, real-auth, refund guard, property tests) + `npm --prefix apps/web test` (`24/24` Web & API route tests) |
 | **6. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web run build` (Green GitHub Actions CI, Node `>= 20.9.0`) |
 
 <p align="center">
@@ -29,7 +29,7 @@ Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
 ## Why OrbitPay Exists
 
 * **The Problem:** Getting paid on Stellar today usually forces you to tell clients *"send to my address and don't forget to put `INV-42` in the memo!"* When someone forgets the memo, payments get lost in reconciliation. Even after payment lands, splitting revenue between partners, designers, and tax savings still has to be done by hand.
-* **The Solution:** Create a link in 10 seconds, choose who gets what percentage (up to 8 wallets), and share one clean checkout page. Your client pays with 1 click (or scans a QR code from any wallet — no memo needed), and everyone receives their exact share automatically with a permanent on-chain receipt.
+* **The Solution:** Create a link in 10 seconds, choose who gets what percentage (up to 8 wallets), and share one clean checkout page. Your client pays with 1 click (or scans a QR code from any wallet with zero memo needed), and everyone receives their exact share automatically with a permanent on-chain receipt.
 
 ---
 
@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** — click **Connect → Free Demo Wallet** to try creating a link and completing a real Stellar Testnet split payment in 15 seconds (no browser extension required).
+Open **http://localhost:3000** and click **Connect -> Free Demo Wallet** to try creating a link and completing a real Stellar Testnet split payment in 15 seconds (no browser extension required).
 
 * **Consumer UI:** `/` (Overview), `/create` (Payment Link Builder), `/pay/[id]` (Hosted Checkout), `/explore` (Live Activity & Receipts)
 * **Technical Methodology & Developer Tools:** `/how-it-works` (Protocol 30 Architecture) & `/inspector` (`W...` Address Byte Decoder/Encoder)
@@ -98,16 +98,28 @@ OrbitPay keeps the end-user experience as simple as Stripe while using **Stellar
 | **Rail A Atomic Split TX (`Receipt #1`)** | [`f973371467952cf745e6be26d6dad5bc70617169d45419f605e974507d5d8cce`](https://stellar.expert/explorer/testnet/tx/f973371467952cf745e6be26d6dad5bc70617169d45419f605e974507d5d8cce) — 25 XLM split 70/20/10 (`17.5 / 5 / 2.5 XLM`) |
 | **Rail B Direct `W...` Deposit TX** | [`896249d01d820cc7d473f5ea1d2084da096ddb961714095d7e9da77a319cdbf6`](https://stellar.expert/explorer/testnet/tx/896249d01d820cc7d473f5ea1d2084da096ddb961714095d7e9da77a319cdbf6) — Raw 10 XLM SAC transfer to `W...` (zero memo) |
 | **Rail B Attested Settlement TX (`Receipt #2`)** | [`efa82e7042fe6e7de2291ab7d3da9b3fda8f68ab919f572a9910d58c2d64acb1`](https://stellar.expert/explorer/testnet/tx/efa82e7042fe6e7de2291ab7d3da9b3fda8f68ab919f572a9910d58c2d64acb1) — Ed25519 verified (with signed `payer`) + 80/20 split (`8 / 2 XLM`) |
-| **Link Cancel TX (`Link #100007`)** | [`2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81`](https://stellar.expert/explorer/testnet/tx/2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81) — Creator cancels payment link (`link_cancelled_event`) |
-| **Direct Deposit to Cancelled Link (`Link #100007`)** | [`cce52e95660e84af62e8afed3d27fcb7aa640464045f7e9de035fb91512dde79`](https://stellar.expert/explorer/testnet/tx/cce52e95660e84af62e8afed3d27fcb7aa640464045f7e9de035fb91512dde79) — 2 XLM sent directly to cancelled `W...` address |
-| **Direct Deposit Refund TX (`Link #100007`)** | [`c1d975983a8cacb0262c6052befa3e7c1ed2577b0ca154e0a3ddd2d34c47ff14`](https://stellar.expert/explorer/testnet/tx/c1d975983a8cacb0262c6052befa3e7c1ed2577b0ca154e0a3ddd2d34c47ff14) — Attested `refund_direct_deposit` returns 2 XLM to sender (`direct_refund_event`) |
+| **Link Cancel TX (`Link #100007`)** | [`2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81`](https://stellar.expert/explorer/testnet/tx/2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81) (Creator cancels payment link, `link_cancelled_event`) |
+| **Direct Deposit to Cancelled Link (`Link #100007`)** | [`cce52e95660e84af62e8afed3d27fcb7aa640464045f7e9de035fb91512dde79`](https://stellar.expert/explorer/testnet/tx/cce52e95660e84af62e8afed3d27fcb7aa640464045f7e9de035fb91512dde79) (2 XLM sent directly to cancelled `W...` address) |
+| **Direct Deposit Refund TX (`Link #100007`)** | [`c1d975983a8cacb0262c6052befa3e7c1ed2577b0ca154e0a3ddd2d34c47ff14`](https://stellar.expert/explorer/testnet/tx/c1d975983a8cacb0262c6052befa3e7c1ed2577b0ca154e0a3ddd2d34c47ff14) (Attested `refund_direct_deposit` returns 2 XLM to sender) |
+
+### Measured Stellar Testnet Cost & Step Comparison
+
+Measured directly from Horizon Testnet `fee_charged` on our verified transactions above:
+
+| Operation | Per-Invoice Contract / Classic Memo | OrbitPay (CAP-0084) | Measured Difference |
+| :--- | :--- | :--- | :--- |
+| **New Invoice Address** | Deploy + init contract (`~254.15 XLM` once per contract) | `create_link` (`1.58 XLM`, zero deploys) | **99.3% cheaper per invoice** |
+| **3-Way Split Checkout** | 1 memo transfer + 3 manual split TXs | `pay_muxed` (`1.55 XLM`, 1 TX, 1 signature) | **1 atomic TX, 0 memos** |
+| **Direct `W...` Transfer** | Classic transfer + manual memo reconciliation | `transfer` to `W...` (`0.00065 XLM`) | **Zero memo errors** |
+| **Cancel & Refund** | Manual off-chain customer support | `cancel_link` (`0.00042 XLM`) + `refund` (`0.33 XLM`) | **Zero trapped funds** |
 
 ---
 
 ## Smart Contract Tests & Build
 
 ```bash
-cargo test                        # 21/21 unit, auth, refund & property invariant tests passing
+cargo test                        # 21/21 Rust unit, auth, refund & property invariant tests passing
+npm --prefix apps/web test        # 24/24 TypeScript, StrKey W..., rate-limit & API route tests passing
 stellar contract build --optimize # 22.2 KB optimized WASM (Soroban SDK 30.0.0)
 npm --prefix apps/web run lint    # TypeScript strict check
 .\scripts\deploy-testnet.ps1      # Deploy & initialize your own Testnet instance

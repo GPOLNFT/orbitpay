@@ -223,6 +223,57 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
+        {/* Measured Testnet Benchmark */}
+        <section className="card-elevated rounded-[26px] p-7 space-y-5">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+              Measured on Stellar Testnet
+            </div>
+            <h2 className="text-xl font-bold text-slate-950 mt-0.5">
+              Why CAP-0084 Beats Per-Invoice Contracts &amp; Manual Splits
+            </h2>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-stone-200 text-slate-600 uppercase tracking-wider text-xs">
+                  <th className="py-3 pr-4 font-bold">Operation</th>
+                  <th className="py-3 pr-4 font-bold">Classic / Per-Invoice</th>
+                  <th className="py-3 pr-4 font-bold">OrbitPay (CAP-0084)</th>
+                  <th className="py-3 font-bold">Measured Benefit</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200/70 text-slate-800">
+                <tr>
+                  <td className="py-3.5 pr-4 font-bold text-slate-950">New Invoice Address</td>
+                  <td className="py-3.5 pr-4">Deploy + init new contract (~254.15 XLM on Testnet)</td>
+                  <td className="py-3.5 pr-4 font-mono">create_link (1.58 XLM, 0 deploys)</td>
+                  <td className="py-3.5 font-bold text-emerald-700">99.3% lower setup cost</td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 pr-4 font-bold text-slate-950">Client Checkout (3-Way Split)</td>
+                  <td className="py-3.5 pr-4">1 payment with memo + 3 manual follow-up TXs</td>
+                  <td className="py-3.5 pr-4 font-mono">pay_muxed (1.55 XLM, 1 TX)</td>
+                  <td className="py-3.5 font-bold text-emerald-700">1 signature, 0 memos</td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 pr-4 font-bold text-slate-950">Direct Wallet Transfer</td>
+                  <td className="py-3.5 pr-4">Manual memo required</td>
+                  <td className="py-3.5 pr-4 font-mono">SAC transfer to W... (0.00065 XLM)</td>
+                  <td className="py-3.5 font-bold text-emerald-700">Zero memo reconciliation</td>
+                </tr>
+                <tr>
+                  <td className="py-3.5 pr-4 font-bold text-slate-950">Link Cancel / Refund Guard</td>
+                  <td className="py-3.5 pr-4">Manual support refund</td>
+                  <td className="py-3.5 pr-4 font-mono">cancel_link (0.00042 XLM) / refund (0.33 XLM)</td>
+                  <td className="py-3.5 font-bold text-emerald-700">Zero trapped funds</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         {/* Verified On-Chain Proofs */}
         <section className="card-elevated rounded-[26px] p-7 space-y-5">
           <div className="flex items-center gap-3 pb-4 border-b border-stone-200/80">

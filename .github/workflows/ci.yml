@@ -44,6 +44,8 @@ jobs:
         run: npm ci
       - name: TypeScript type-check
         run: npm run lint
+      - name: Run Web & API unit tests
+        run: npm test
       - name: Build Next.js production bundle
         env:
           NEXT_PUBLIC_STELLAR_NETWORK: TESTNET
