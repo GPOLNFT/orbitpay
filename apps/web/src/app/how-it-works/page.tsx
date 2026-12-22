@@ -28,6 +28,11 @@ const VERIFIED_PROOFS = [
     tag: "22.2 KB WASM",
   },
   {
+    label: "Contract Initialization",
+    tx: "df48976c0802921bee4dcacafb84afd6cfe63e3604ee9fcce30954cbdcfc99b4",
+    tag: "Admin + Attestor",
+  },
+  {
     label: "Rail A Atomic Checkout (Receipt #1)",
     tx: "f973371467952cf745e6be26d6dad5bc70617169d45419f605e974507d5d8cce",
     tag: "25 XLM Split 70/20/10",
@@ -46,6 +51,11 @@ const VERIFIED_PROOFS = [
     label: "Link Cancellation (Link #100007)",
     tx: "2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81",
     tag: "cancel_link",
+  },
+  {
+    label: "Direct Deposit to Cancelled Link (#100007)",
+    tx: "cce52e95660e84af62e8afed3d27fcb7aa640464045f7e9de035fb91512dde79",
+    tag: "2 XLM to W...",
   },
   {
     label: "Cancelled Link Deposit Refund (Link #100007)",

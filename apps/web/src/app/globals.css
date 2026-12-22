@@ -193,6 +193,31 @@ html.dark main .obsidian-hero .bg-\[\#FAF9F5\] {
   color: #020617;
 }
 
+html.dark main .bg-stone-200 {
+  background-color: #1e293b;
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark main .bg-indigo-50\/60,
+html.dark main .bg-indigo-50 {
+  background-color: #162038;
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+html.dark main .text-indigo-600 {
+  color: #818cf8;
+}
+
+html.dark main .hover\:text-indigo-600:hover,
+html.dark main .hover\:text-indigo-800:hover {
+  color: #a5b4fc;
+}
+
+html.dark main .text-rose-700 {
+  color: #fb7185;
+}
+
 .code-surface {
   background: #0b1120;
   color: #e2e8f0;
