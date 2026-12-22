@@ -88,7 +88,7 @@ export default function ExplorePage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="card-elevated rounded-[24px] p-6">
           <div className="text-sm font-semibold text-slate-600">
-            Active Payment Links
+            Total Payment Links
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
             {stats?.totalLinks ?? "0"}

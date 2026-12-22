@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { StrKey, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { STELLAR_CONFIG } from "@/lib/stellar/config";
 import { fetchPaymentLink } from "@/lib/stellar/contract";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,15 @@ function encodeContractIdField(
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request.headers);
+    const rl = checkRateLimit(`attest:${ip}`, 30, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded. Please wait a moment and try again." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      );
+    }
+
     const secretHex = process.env.ORBITPAY_ATTESTOR_SECRET_HEX?.trim();
     const contractId = STELLAR_CONFIG.contractId;
 

@@ -59,4 +59,5 @@ export interface DetectedMuxedDeposit {
   muxedId: string;
   amount: string; // stroops string
   settled: boolean;
+  refunded?: boolean;
 }

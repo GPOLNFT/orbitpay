@@ -17,7 +17,12 @@ Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
 | **3. Instant 1-Click Test** | Open [`/pay/100001`](https://orbitpay-stellar.vercel.app/pay/100001) or [`/pay/100003`](https://orbitpay-stellar.vercel.app/pay/100003) and click **Pay with Free Demo Wallet** (auto-funds 10,000 test XLM, no extension needed) |
 | **4. Contract & Proofs** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) · [Architecture & 4 Verified TXs](https://orbitpay-stellar.vercel.app/how-it-works) |
 | **5. Run All 21 Contract Tests** | `cargo test` (`21/21` passing: unit, real-auth, refund guard, rotation, property invariants) |
-| **6. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web run build` (Green GitHub Actions CI) |
+| **6. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web run build` (Green GitHub Actions CI, Node `>= 20.9.0`) |
+
+<p align="center">
+  <img src="./docs/images/hero.png" alt="OrbitPay Overview" width="49%" />
+  <img src="./docs/images/receipt.png" alt="OrbitPay Instant Split Receipt" width="49%" />
+</p>
 
 ---
 
@@ -29,6 +34,8 @@ Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
 ---
 
 ## Quick Start (1 Command)
+
+Requires **Node.js `>= 20.9.0`** (for Next.js 16).
 
 ```bash
 cd apps/web
@@ -91,6 +98,9 @@ OrbitPay keeps the end-user experience as simple as Stripe while using **Stellar
 | **Rail A Atomic Split TX (`Receipt #1`)** | [`f973371467952cf745e6be26d6dad5bc70617169d45419f605e974507d5d8cce`](https://stellar.expert/explorer/testnet/tx/f973371467952cf745e6be26d6dad5bc70617169d45419f605e974507d5d8cce) — 25 XLM split 70/20/10 (`17.5 / 5 / 2.5 XLM`) |
 | **Rail B Direct `W...` Deposit TX** | [`896249d01d820cc7d473f5ea1d2084da096ddb961714095d7e9da77a319cdbf6`](https://stellar.expert/explorer/testnet/tx/896249d01d820cc7d473f5ea1d2084da096ddb961714095d7e9da77a319cdbf6) — Raw 10 XLM SAC transfer to `W...` (zero memo) |
 | **Rail B Attested Settlement TX (`Receipt #2`)** | [`efa82e7042fe6e7de2291ab7d3da9b3fda8f68ab919f572a9910d58c2d64acb1`](https://stellar.expert/explorer/testnet/tx/efa82e7042fe6e7de2291ab7d3da9b3fda8f68ab919f572a9910d58c2d64acb1) — Ed25519 verified (with signed `payer`) + 80/20 split (`8 / 2 XLM`) |
+| **Link Cancel TX (`Link #100007`)** | [`2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81`](https://stellar.expert/explorer/testnet/tx/2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81) — Creator cancels payment link (`link_cancelled_event`) |
+| **Direct Deposit to Cancelled Link (`Link #100007`)** | [`cce52e95660e84af62e8afed3d27fcb7aa640464045f7e9de035fb91512dde79`](https://stellar.expert/explorer/testnet/tx/cce52e95660e84af62e8afed3d27fcb7aa640464045f7e9de035fb91512dde79) — 2 XLM sent directly to cancelled `W...` address |
+| **Direct Deposit Refund TX (`Link #100007`)** | [`c1d975983a8cacb0262c6052befa3e7c1ed2577b0ca154e0a3ddd2d34c47ff14`](https://stellar.expert/explorer/testnet/tx/c1d975983a8cacb0262c6052befa3e7c1ed2577b0ca154e0a3ddd2d34c47ff14) — Attested `refund_direct_deposit` returns 2 XLM to sender (`direct_refund_event`) |
 
 ---
 
@@ -109,5 +119,6 @@ See [AGENTS.md](./AGENTS.md) for machine-readable run instructions and environme
 
 - All smart contract interactions, `W...` addresses, split payouts, and receipts are **100% live on Stellar Testnet** — nothing is mocked.
 - **Testnet Configuration:** Frontend network passphrase and Stellar Expert links are currently configured for **Stellar Testnet** (`CDLZFC...` native XLM SAC). The Soroban contract itself is token-agnostic and works with any SEP-41 / SAC token (such as USDC or EURC).
+- **Init & Deployment Model:** `init` sets `Admin` once (`AlreadyInitialized` guard) and is executed atomically right after `stellar contract deploy` in `scripts/deploy-testnet.ps1` (single-deployer setup).
 - **Rail B Trust Scope & Batch TX Assumption:** Rail A requires zero off-chain trust. Rail B uses a single Ed25519 attestor key with `set_attestor` rotation and `refund_direct_deposit` rescue (a multi-sig/threshold attestor is planned for mainnet), and assumes one `W...` deposit target/sender per external transaction hash (`SettledTx` is keyed by `tx_hash`).
 - **Storage TTL:** Persistent links and receipts extend TTL to ~180 days on write (`3,110,400` ledgers); mainnet production would add a `RestoreFootprint` UI helper for dormant entries older than 6 months.

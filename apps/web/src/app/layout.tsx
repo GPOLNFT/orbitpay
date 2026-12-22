@@ -18,10 +18,30 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://orbitpay-stellar.vercel.app"),
   title: "OrbitPay | One Link, Zero Memos, Instant Splits",
   description:
     "Send one Stellar payment link for any invoice with zero memos required, and split every incoming payment across your team automatically.",
+  icons: {
+    icon: "/icon.svg",
+  },
+  openGraph: {
+    title: "OrbitPay | One Link, Zero Memos, Instant Splits",
+    description:
+      "Send one Stellar payment link for any invoice with zero memos required, and split every incoming payment across your team automatically.",
+    url: "https://orbitpay-stellar.vercel.app",
+    siteName: "OrbitPay",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "OrbitPay | One Link, Zero Memos, Instant Splits",
+    description:
+      "Send one Stellar payment link for any invoice with zero memos required, and split every incoming payment across your team automatically.",
+  },
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("orbitpay_theme_v1");if(t==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -29,7 +49,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrains.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col bg-[#F1EFE9] text-[#0F172A] transition-colors">
         <ThemeProvider>
           <WalletProvider>
@@ -58,6 +85,30 @@ export default function RootLayout({
                   className="hover:text-indigo-600 transition-colors"
                 >
                   Address Inspector
+                </a>
+                <a
+                  href="https://github.com/GPOLNFT/orbitpay"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-indigo-600 transition-colors"
+                >
+                  GitHub ↗
+                </a>
+                <a
+                  href="https://youtu.be/kG8_vfY36r0"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-indigo-600 transition-colors"
+                >
+                  Demo Video ↗
+                </a>
+                <a
+                  href="https://x.com/gvnplt/status/2134413694964486518"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-indigo-600 transition-colors"
+                >
+                  X Post ↗
                 </a>
                 <a
                   href="https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN"

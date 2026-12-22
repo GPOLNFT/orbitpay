@@ -162,9 +162,25 @@ html.dark main .bg-\[\#F2F0EA\] {
   border-color: rgba(255, 255, 255, 0.16);
 }
 
-html.dark main .bg-slate-100 {
+html.dark main .bg-white {
+  background-color: var(--bg-card);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark main .bg-\[\#E8E5DC\] {
+  background-color: #1e293b;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+}
+
+html.dark main .bg-slate-100,
+html.dark main .bg-slate-50 {
   background-color: #162038;
   border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark main tr.hover\:bg-slate-50:hover {
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
 html.dark main .bg-white.text-slate-950 {

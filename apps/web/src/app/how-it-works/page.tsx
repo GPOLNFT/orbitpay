@@ -42,6 +42,16 @@ const VERIFIED_PROOFS = [
     tx: "efa82e7042fe6e7de2291ab7d3da9b3fda8f68ab919f572a9910d58c2d64acb1",
     tag: "10 XLM Split 80/20",
   },
+  {
+    label: "Link Cancellation (Link #100007)",
+    tx: "2180350ca46a6d6d6f4b6a3b378f6b962b5b6f0dcef7224d90357bbee4502b81",
+    tag: "cancel_link",
+  },
+  {
+    label: "Cancelled Link Deposit Refund (Link #100007)",
+    tx: "c1d975983a8cacb0262c6052befa3e7c1ed2577b0ca154e0a3ddd2d34c47ff14",
+    tag: "2 XLM Refunded",
+  },
 ];
 
 export default function HowItWorksPage() {

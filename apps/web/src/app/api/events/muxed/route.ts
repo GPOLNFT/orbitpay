@@ -12,6 +12,19 @@ import type { DetectedMuxedDeposit } from "@/lib/stellar/types";
 
 export const dynamic = "force-dynamic";
 
+const EVENTS_CACHE = new Map<
+  string,
+  {
+    expiresAt: number;
+    payload: {
+      latestLedger: number;
+      scannedFromLedger: number;
+      deposits: DetectedMuxedDeposit[];
+    };
+  }
+>();
+const CACHE_TTL_MS = 15_000;
+
 function extractMuxedTransferData(val: xdr.ScVal): {
   amount: string;
   muxedId: string;
@@ -47,6 +60,16 @@ export async function GET(request: NextRequest) {
         { error: "Contract ID not configured." },
         { status: 500 }
       );
+    }
+
+    const cacheKey = `${tokenParam}|${muxedIdFilter || "all"}`;
+    const cached = EVENTS_CACHE.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return NextResponse.json(cached.payload, {
+        headers: {
+          "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+        },
+      });
     }
 
     const server = new rpc.Server(STELLAR_CONFIG.rpcUrl, { allowHttp: false });
@@ -85,12 +108,24 @@ export async function GET(request: NextRequest) {
     ]);
 
     // Identify transactions that already executed LinkPaidEvent inside OrbitPay (Rail A atomic checkouts)
+    // and track DirectRefundEvent signatures so refunded deposits are labeled "Refunded" instead of "Split Complete".
     const atomicPaidTxHashes = new Set<string>();
+    const refundedKeys = new Set<string>();
     for (const ev of orbitEventsResp.events || []) {
       try {
         const topic0 = ev.topic?.[0] ? scValToNative(ev.topic[0]) : null;
         if (topic0 === "link_paid_event" && ev.txHash) {
           atomicPaidTxHashes.add(ev.txHash);
+        } else if (topic0 === "direct_refund_event" && ev.value) {
+          const val = scValToNative(ev.value);
+          if (val && typeof val === "object") {
+            const mId = "muxed_id" in val ? BigInt(val.muxed_id).toString() : "";
+            const amt = "amount" in val ? BigInt(val.amount).toString() : "";
+            const rTo = "refund_to" in val ? String(val.refund_to) : "";
+            if (mId && amt) {
+              refundedKeys.add(`${mId}|${rTo}|${amt}`);
+            }
+          }
         }
       } catch {
         // ignore unparseable event
@@ -118,6 +153,9 @@ export async function GET(request: NextRequest) {
       }
 
       const settled = await checkTxSettled(ev.txHash).catch(() => false);
+      const refunded =
+        settled &&
+        refundedKeys.has(`${parsed.muxedId}|${fromAddr || ""}|${parsed.amount}`);
 
       deposits.push({
         txHash: ev.txHash,
@@ -129,15 +167,26 @@ export async function GET(request: NextRequest) {
         muxedId: parsed.muxedId,
         amount: parsed.amount,
         settled,
+        refunded,
       });
     }
 
     deposits.sort((a, b) => b.ledger - a.ledger);
 
-    return NextResponse.json({
+    const payload = {
       latestLedger: latest.sequence,
       scannedFromLedger: startLedger,
       deposits,
+    };
+    EVENTS_CACHE.set(cacheKey, {
+      expiresAt: Date.now() + CACHE_TTL_MS,
+      payload,
+    });
+
+    return NextResponse.json(payload, {
+      headers: {
+        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+      },
     });
   } catch (err) {
     return NextResponse.json(

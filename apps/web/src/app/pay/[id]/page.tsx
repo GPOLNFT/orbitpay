@@ -11,6 +11,7 @@ import {
   ExternalLink,
   QrCode,
   RefreshCw,
+  RotateCcw,
   SearchCode,
   Send,
   ShieldCheck,
@@ -678,10 +679,17 @@ export default function PayLinkPage() {
                           </div>
                         </div>
                         {dep.settled ? (
-                          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full">
-                            <CheckCircle2 className="h-4 w-4" />
-                            Split Complete
-                          </span>
+                          dep.refunded ? (
+                            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 bg-amber-50 px-3.5 py-1.5 rounded-full">
+                              <RotateCcw className="h-4 w-4" />
+                              Refunded
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Split Complete
+                            </span>
+                          )
                         ) : (
                           <button
                             type="button"
