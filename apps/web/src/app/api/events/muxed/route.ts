@@ -50,6 +50,7 @@ function extractMuxedTransferData(val: xdr.ScVal): {
 export async function GET(request: NextRequest) {
   try {
     const muxedIdFilter = request.nextUrl.searchParams.get("muxedId")?.trim();
+    const bypassCache = request.nextUrl.searchParams.get("fresh") === "1";
     const tokenParam =
       request.nextUrl.searchParams.get("token")?.trim() ||
       STELLAR_CONFIG.xlmSacId;
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
     }
 
     const cacheKey = `${tokenParam}|${muxedIdFilter || "all"}`;
-    const cached = EVENTS_CACHE.get(cacheKey);
+    const cached = !bypassCache ? EVENTS_CACHE.get(cacheKey) : undefined;
     if (cached && cached.expiresAt > Date.now()) {
       return NextResponse.json(cached.payload, {
         headers: {
@@ -185,7 +186,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(payload, {
       headers: {
-        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+        "Cache-Control": bypassCache
+          ? "no-store"
+          : "public, s-maxage=15, stale-while-revalidate=30",
       },
     });
   } catch (err) {

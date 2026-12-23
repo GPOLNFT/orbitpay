@@ -94,7 +94,7 @@ export default function PayLinkPage() {
     loadData();
   }, [loadData]);
 
-  const scanDirectDeposits = useCallback(async () => {
+  const scanDirectDeposits = useCallback(async (fresh = false) => {
     if (!link) return;
     setScanning(true);
     setDirectError(null);
@@ -102,7 +102,7 @@ export default function PayLinkPage() {
       const res = await fetch(
         `/api/events/muxed?muxedId=${encodeURIComponent(
           link.muxedId
-        )}&token=${encodeURIComponent(link.token)}`,
+        )}&token=${encodeURIComponent(link.token)}${fresh ? "&fresh=1" : ""}`,
         { cache: "no-store" }
       );
       const data = await res.json();
@@ -207,7 +207,7 @@ export default function PayLinkPage() {
       setDirectSentHash(txHash);
       await refreshBalance();
       setTimeout(() => {
-        scanDirectDeposits();
+        scanDirectDeposits(true);
       }, 1500);
     } catch (err) {
       setDirectError(
@@ -252,11 +252,16 @@ export default function PayLinkPage() {
         receiptId: settled.receiptId,
         rail: "DirectMuxed",
       });
-      await Promise.all([loadData(), scanDirectDeposits(), refreshBalance()]);
+      await Promise.all([loadData(), scanDirectDeposits(true), refreshBalance()]);
     } catch (err) {
-      setDirectError(
-        err instanceof Error ? err.message : "Could not complete split"
-      );
+      const msg =
+        err instanceof Error ? err.message : "Could not complete split";
+      if (msg.includes("#16")) {
+        setDirectError("This deposit is already settled on-chain.");
+        scanDirectDeposits(true);
+      } else {
+        setDirectError(msg);
+      }
     } finally {
       setSettlingHash(null);
     }
@@ -318,11 +323,16 @@ export default function PayLinkPage() {
         });
       }
       setManualTxHash("");
-      await Promise.all([loadData(), scanDirectDeposits(), refreshBalance()]);
+      await Promise.all([loadData(), scanDirectDeposits(true), refreshBalance()]);
     } catch (err) {
-      setDirectError(
-        err instanceof Error ? err.message : "Transaction processing failed"
-      );
+      const msg =
+        err instanceof Error ? err.message : "Transaction processing failed";
+      if (msg.includes("#16")) {
+        setDirectError("This deposit is already settled or refunded on-chain.");
+        scanDirectDeposits(true);
+      } else {
+        setDirectError(msg);
+      }
     } finally {
       setManualBusy(null);
     }
@@ -632,7 +642,7 @@ export default function PayLinkPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={scanDirectDeposits}
+                    onClick={() => scanDirectDeposits(true)}
                     disabled={scanning}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 py-3.5 px-5 text-sm font-bold transition-colors cursor-pointer"
                   >
