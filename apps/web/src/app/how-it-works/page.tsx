@@ -129,7 +129,7 @@ export default function HowItWorksPage() {
               Total Links
             </div>
             <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
-              {stats?.totalLinks ?? "3"}
+              {stats ? stats.totalLinks : "…"}
             </div>
           </div>
           <div className="card-elevated rounded-[22px] p-6">
@@ -137,7 +137,7 @@ export default function HowItWorksPage() {
               Receipts
             </div>
             <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
-              {stats?.totalReceipts ?? "2"}
+              {stats ? stats.totalReceipts : "…"}
             </div>
           </div>
           <div className="card-elevated rounded-[22px] p-6">
@@ -317,6 +317,82 @@ export default function HowItWorksPage() {
             </p>
           </div>
         </div>
+
+        {/* Visual Dual-Rail & Attestor Trust Model */}
+        <section className="card-elevated rounded-[26px] p-7 space-y-6">
+          <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+              <Lock className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                Security Architecture
+              </div>
+              <h2 className="text-xl font-bold text-slate-950">
+                Dual-Rail Trust Model at a Glance
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5">
+            <div className="box-inset rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-slate-950">
+                  Rail A: Atomic Checkout
+                </span>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  100% Trustless
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700">
+                <span className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
+                  1. Payer signs pay_muxed
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                <span className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
+                  2. SAC transfer to W...
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                <span className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
+                  3. Instant split + Receipt
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Zero off-chain servers or attestors involved. Funds never sit in
+                the contract between transactions.
+              </p>
+            </div>
+
+            <div className="box-inset rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-slate-950">
+                  Rail B: Direct Wallet Transfer
+                </span>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                  Ed25519 Attested
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700">
+                <span className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
+                  1. Raw transfer to W...
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                <span className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
+                  2. RPC check + Ed25519 sig
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                <span className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
+                  3. On-chain verify + Split
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Attestor proves only the external ledger event; contract enforces
+                ed25519_verify, tx_hash replay lock, LinkStillActive refund
+                guard, and admin key rotation (set_attestor).
+              </p>
+            </div>
+          </div>
+        </section>
 
         {/* Measured Testnet Benchmark */}
         <section className="card-elevated rounded-[26px] p-7 space-y-5">

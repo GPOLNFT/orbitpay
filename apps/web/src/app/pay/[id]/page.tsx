@@ -436,27 +436,55 @@ export default function PayLinkPage() {
 
       <div className="max-w-6xl mx-auto px-6 sm:px-8 -mt-14 space-y-8">
         {lastTx && (
-          <div className="rounded-[24px] border-2 border-emerald-300 bg-emerald-50 p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-bold uppercase tracking-wider text-emerald-800">
-                  Payment Complete (Receipt #{lastTx.receiptId})
-                </div>
-                <div className="text-lg font-bold text-slate-950 mt-0.5">
-                  Split delivered across {link.splits.length} recipients
+          <div className="rounded-[24px] border-2 border-emerald-300 bg-emerald-50 p-6 shadow-lg space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-sm font-bold uppercase tracking-wider text-emerald-800">
+                    Payment Complete (Receipt #{lastTx.receiptId})
+                  </div>
+                  <div className="text-lg font-bold text-slate-950 mt-0.5">
+                    Split delivered across {link.splits.length} recipients
+                  </div>
+                  <div className="font-mono text-xs text-emerald-900 mt-1">
+                    TX: {truncateAddress(lastTx.txHash, 10, 8)}
+                  </div>
                 </div>
               </div>
+              <a
+                href={explorerTxUrl(lastTx.txHash)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 text-sm font-bold shrink-0"
+              >
+                Verify on Stellar
+                <ExternalLink className="h-4 w-4" />
+              </a>
             </div>
-            <a
-              href={explorerTxUrl(lastTx.txHash)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 text-sm font-bold shrink-0"
-            >
-              Verify on Stellar
-              <ExternalLink className="h-4 w-4" />
-            </a>
+            {(() => {
+              const latestReceipt = receipts.find(
+                (r) => r.receiptId === lastTx.receiptId
+              );
+              if (!latestReceipt || latestReceipt.payouts.length === 0) return null;
+              return (
+                <div className="grid sm:grid-cols-3 gap-2.5 pt-3 border-t border-emerald-200/70">
+                  {latestReceipt.payouts.map((p, idx) => (
+                    <div
+                      key={`${p.recipient}-${idx}`}
+                      className="rounded-xl bg-white border border-emerald-200/70 px-3.5 py-2.5 flex items-center justify-between gap-2"
+                    >
+                      <span className="font-mono text-xs text-slate-700 truncate">
+                        {truncateAddress(p.recipient, 5, 4)}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-emerald-700 tabular-nums shrink-0">
+                        +{stroopsToDisplay(p.amount)} XLM
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -627,6 +655,9 @@ export default function PayLinkPage() {
                     <div className="font-mono text-[13px] text-slate-800 break-all bg-white border border-slate-200 rounded-xl p-3">
                       {link.wAddress}
                     </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Works with CAP-0084 (<span className="font-mono">W...</span>) compatible Stellar wallets such as Freighter. Exchange withdrawals follow as CEXs add Protocol 30 address validation.
+                    </p>
                   </div>
                 </div>
 

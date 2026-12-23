@@ -91,7 +91,7 @@ export default function ExplorePage() {
             Total Payment Links
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
-            {stats?.totalLinks ?? "0"}
+            {stats ? stats.totalLinks : "…"}
           </div>
         </div>
         <div className="card-elevated rounded-[24px] p-6">
@@ -99,7 +99,7 @@ export default function ExplorePage() {
             Completed Split Payments
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-emerald-700 tabular-nums">
-            {stats?.totalReceipts ?? "0"}
+            {stats ? stats.totalReceipts : "…"}
           </div>
         </div>
         <div className="card-elevated rounded-[24px] p-6">
@@ -107,7 +107,7 @@ export default function ExplorePage() {
             Direct Wallet Splits
           </div>
           <div className="mt-2 font-mono text-3xl font-bold text-indigo-600 tabular-nums">
-            {stats?.totalDirectSettlements ?? "0"}
+            {stats ? stats.totalDirectSettlements : "…"}
           </div>
         </div>
       </div>
