@@ -52,10 +52,10 @@ export function Navbar() {
           : "bg-[#FAF9F5]/92 border-stone-300/70 text-slate-950"
       }`}
     >
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 h-24 flex items-center justify-between gap-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 h-20 sm:h-24 flex items-center justify-between gap-2 sm:gap-6">
         {/* Large, Commanding Brand Logo & Wordmark */}
-        <Link href="/" className="flex items-center gap-4 group shrink-0">
-          <div className="relative h-13 w-13 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-slate-950 flex items-center justify-center shadow-[0_10px_28px_-6px_rgba(79,70,229,0.6)] ring-1 ring-white/25 group-hover:scale-[1.03] transition-transform">
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-4 group shrink-0">
+          <div className="relative h-10 w-10 sm:h-13 sm:w-13 rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-slate-950 flex items-center justify-center shadow-[0_10px_28px_-6px_rgba(79,70,229,0.6)] ring-1 ring-white/25 group-hover:scale-[1.03] transition-transform">
             <svg
               width="30"
               height="30"
@@ -91,7 +91,7 @@ export function Navbar() {
             </svg>
           </div>
           <span
-            className={`text-[28px] sm:text-[30px] font-extrabold tracking-[-0.035em] leading-none ${
+            className={`text-[22px] sm:text-[30px] font-extrabold tracking-[-0.035em] leading-none ${
               isDarkHeader ? "text-white" : "text-slate-950"
             }`}
           >
@@ -138,7 +138,7 @@ export function Navbar() {
         </nav>
 
         {/* Right: Theme Toggle + Larger Legible Wallet Pill */}
-        <div className="relative flex items-center gap-3 shrink-0">
+        <div className="relative flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
@@ -148,7 +148,7 @@ export function Navbar() {
             title={
               theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
             }
-            className={`h-11 w-11 rounded-full flex items-center justify-center border transition-all cursor-pointer shrink-0 ${
+            className={`h-10 w-10 sm:h-11 sm:w-11 rounded-full flex items-center justify-center border transition-all cursor-pointer shrink-0 ${
               isDarkHeader
                 ? "bg-white/[0.08] border-white/15 text-slate-100 hover:bg-white/[0.15]"
                 : "bg-[#ECEAE3] border-stone-300/80 text-slate-800 hover:bg-stone-200/80"
@@ -161,7 +161,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
-                className={`flex items-center gap-3 rounded-full border px-4.5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 sm:gap-3 rounded-full border px-3 py-2 sm:px-4.5 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   isDarkHeader
                     ? "border-white/18 bg-white/[0.08] hover:bg-white/[0.14] text-white"
                     : "border-slate-300 bg-white hover:bg-slate-50 text-slate-900 shadow-xs"
@@ -236,7 +236,7 @@ export function Navbar() {
                 type="button"
                 disabled={connecting}
                 onClick={() => setMenuOpen((o) => !o)}
-                className={`inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-[15px] font-bold shadow-sm cursor-pointer disabled:opacity-60 ${
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 sm:px-6 sm:py-3 text-sm sm:text-[15px] font-bold shadow-sm cursor-pointer disabled:opacity-60 ${
                   isDarkHeader
                     ? "bg-white hover:bg-emerald-300 text-slate-950"
                     : "bg-slate-950 hover:bg-indigo-600 text-white"
