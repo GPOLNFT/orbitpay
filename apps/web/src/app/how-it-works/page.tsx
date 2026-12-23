@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  BookOpen,
+  Compass,
   ExternalLink,
   Layers,
   Lock,
   Radio,
+  RotateCcw,
   SearchCode,
   Split,
+  Wallet,
   Zap,
 } from "lucide-react";
 import {
@@ -122,7 +126,7 @@ export default function HowItWorksPage() {
           </div>
           <div className="card-elevated rounded-[22px] p-6">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Active Links
+              Total Links
             </div>
             <div className="mt-2 font-mono text-3xl font-bold text-slate-950 tabular-nums">
               {stats?.totalLinks ?? "3"}
@@ -138,13 +142,94 @@ export default function HowItWorksPage() {
           </div>
           <div className="card-elevated rounded-[22px] p-6">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Rust Tests
+              Automated Tests
             </div>
             <div className="mt-2 font-mono text-3xl font-bold text-emerald-700">
-              21 / 21
+              45 / 45
             </div>
           </div>
         </div>
+
+        {/* Plain-Language How to Use Guide */}
+        <section className="card-elevated rounded-[26px] p-7 space-y-6">
+          <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 shrink-0">
+              <BookOpen className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                User Guide
+              </div>
+              <h2 className="text-xl font-bold text-slate-950">
+                How to Use OrbitPay (Wallets, Splits &amp; Refunds)
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5">
+            <div className="box-inset rounded-2xl p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-950">
+                <Wallet className="h-4 w-4 text-indigo-600" />
+                1. Wallets: Freighter vs Free Demo Wallet
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                <strong>Free Demo Wallet</strong> creates an instant Testnet
+                wallet in your browser funded with 10,000 test XLM via Friendbot
+                so anyone can test in seconds with no extension.{" "}
+                <strong>Freighter</strong> connects your own Stellar browser
+                wallet (switch Freighter to Testnet to test with your own keys).
+              </p>
+            </div>
+
+            <div className="box-inset rounded-2xl p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-950">
+                <Split className="h-4 w-4 text-emerald-700" />
+                2. Link Types: Reusable vs Single Invoice
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                <strong>Reusable</strong> links stay Active after every payment
+                (ideal for tip jars, retainers, or recurring links).{" "}
+                <strong>Single Invoice</strong> links accept one fixed-amount
+                payment and automatically close as <strong>Paid</strong> once
+                settled.
+              </p>
+            </div>
+
+            <div className="box-inset rounded-2xl p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-950">
+                <Zap className="h-4 w-4 text-indigo-600" />
+                3. Two Split Modes: 1-Click vs QR / Direct Wallet
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                <strong>1-Click Checkout (Pay Now):</strong> Sends and splits
+                funds across all recipients in a single atomic transaction.{" "}
+                <strong>QR / Direct Wallet:</strong> Send a CAP-0084{" "}
+                <span className="font-mono">W...</span> transfer with zero memo
+                from any compatible wallet, then click{" "}
+                <strong>Check for Payment</strong> and{" "}
+                <strong>Complete Split</strong> (or paste the TX hash in Manual
+                Recovery).
+              </p>
+            </div>
+
+            <div className="box-inset rounded-2xl p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-950">
+                <RotateCcw className="h-4 w-4 text-emerald-700" />
+                4. When Refund Deposit Works (and Why)
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                Refunds are intentionally locked while a link is{" "}
+                <strong>Active</strong> so a payer cannot pull back a valid
+                payment before the merchant splits it. If a direct{" "}
+                <span className="font-mono">W...</span> transfer is sent to a{" "}
+                <strong>Cancelled</strong>, <strong>Expired</strong>, or already{" "}
+                <strong>Paid (Single Invoice)</strong> link, paste its TX hash
+                and click <strong>Refund Deposit</strong> to return funds to the
+                original sender.
+              </p>
+            </div>
+          </div>
+        </section>
 
         {/* 4 Refined Architecture Pillars with Structured Icon Headers */}
         <div className="grid md:grid-cols-2 gap-6">
@@ -325,6 +410,59 @@ export default function HowItWorksPage() {
                 </a>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* What's Next Roadmap */}
+        <section className="card-elevated rounded-[26px] p-7 space-y-5">
+          <div className="flex items-center gap-3.5 pb-4 border-b border-stone-200/80">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 shrink-0">
+              <Compass className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                Roadmap
+              </div>
+              <h2 className="text-xl font-bold text-slate-950">
+                What&apos;s Next for OrbitPay
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-5">
+            <div className="box-inset rounded-2xl p-5 space-y-2">
+              <div className="text-sm font-bold text-slate-950">
+                Stellar Mainnet Launch
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                Deploy OrbitPay to Stellar Mainnet with configurable network
+                settings and first-class support for USDC, EURC, and XLM SAC
+                tokens alongside external contract security review.
+              </p>
+            </div>
+
+            <div className="box-inset rounded-2xl p-5 space-y-2">
+              <div className="text-sm font-bold text-slate-950">
+                Exchange (CEX) Withdrawal Ready
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                As centralized exchanges upgrade their Stellar SDKs to validate
+                Protocol 30 <span className="font-mono">W...</span> StrKeys on
+                withdrawals, clients will be able to pay OrbitPay invoice links
+                straight from an exchange withdrawal with zero memos.
+              </p>
+            </div>
+
+            <div className="box-inset rounded-2xl p-5 space-y-2">
+              <div className="text-sm font-bold text-slate-950">
+                Threshold Attestor &amp; Creator Console
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                Replace the single Rail B attestor key with a multi-sig
+                threshold attestor set and add a creator dashboard for 1-click
+                link cancellation and CSV accounting exports.
+              </p>
+            </div>
           </div>
         </section>
       </div>
