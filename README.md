@@ -17,7 +17,15 @@ Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
 | **3. Instant 1-Click Test** | Open [`/pay/100001`](https://orbitpay-stellar.vercel.app/pay/100001) or [`/pay/100003`](https://orbitpay-stellar.vercel.app/pay/100003) and click **Pay with Free Demo Wallet** (auto-funds 10,000 test XLM, no extension needed) |
 | **4. Contract & Proofs** | [`CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN`](https://stellar.expert/explorer/testnet/contract/CC6QNCFMTSBRP7MANJ6YBEHHHWWYKBMBCI5BYRPDC27E3NAF2LOAK5PN) \| [Architecture & 8 Verified TXs](https://orbitpay-stellar.vercel.app/how-it-works) |
 | **5. Run All 45 Automated Tests** | `cargo test` (`21/21` Rust unit, real-auth, refund guard, property tests) + `npm --prefix apps/web test` (`24/24` Web & API route tests) |
-| **6. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web run build` (Green GitHub Actions CI, Node `>= 20.9.0`) |
+| **6. CI & Local Web Build** | `npm --prefix apps/web run lint && npm --prefix apps/web test && npm --prefix apps/web run build` (Green GitHub Actions CI, Node `>= 20.9.0`) |
+
+### Live Testnet Activity
+
+* **25 payment links** created (`#100001` to `#100025`) and **59 contract events** emitted on Stellar Testnet
+* **32 settled split payments** across **13 creator wallets** and **13 payer wallets**
+* **1 link cancellation** and **1 direct-deposit refund** verified on-chain
+* Live receipts & activity: [https://orbitpay-stellar.vercel.app/explore](https://orbitpay-stellar.vercel.app/explore)
+* User guide, Dual-Rail trust diagram, cost benchmark & roadmap: [https://orbitpay-stellar.vercel.app/how-it-works](https://orbitpay-stellar.vercel.app/how-it-works)
 
 <p align="center">
   <img src="./docs/images/hero.png" alt="OrbitPay Overview" width="49%" />
@@ -131,7 +139,7 @@ See [AGENTS.md](./AGENTS.md) for machine-readable run instructions and environme
 
 - All smart contract interactions, `W...` addresses, split payouts, and receipts are **100% live on Stellar Testnet** — nothing is mocked.
 - **Testnet Configuration:** Frontend network passphrase and Stellar Expert links are currently configured for **Stellar Testnet** (`CDLZFC...` native XLM SAC). The Soroban contract itself is token-agnostic and works with any SEP-41 / SAC token (such as USDC or EURC).
-- **Event Scanner Window:** `/api/events/muxed` scans the latest `10,000` Testnet ledgers (~14 hours) for un-settled `W...` deposits; older external deposits can still be settled or refunded directly by pasting their transaction hash into the Manual Recovery box on `/pay/[id]`.
+- **Event Scanner Window:** `/api/events/muxed` scans the latest `10,000` Testnet ledgers (~14 hours) with a 15-second cache, and manual **Check for Payment** / settlement triggers bypass cache (`?fresh=1`) while surfacing clear `#16` (`TxAlreadySettled`) feedback. Older external deposits can still be settled or refunded directly by pasting their transaction hash into the Manual Recovery box on `/pay/[id]`.
 - **Init & Deployment Model:** `init` sets `Admin` once (`AlreadyInitialized` guard) and is executed atomically right after `stellar contract deploy` in `scripts/deploy-testnet.ps1` (single-deployer setup).
 - **Rail B Trust Scope & Batch TX Assumption:** Rail A requires zero off-chain trust. Rail B uses a single Ed25519 attestor key with `set_attestor` rotation and `refund_direct_deposit` rescue (a multi-sig/threshold attestor is planned for mainnet), and assumes one `W...` deposit target/sender per external transaction hash (`SettledTx` is keyed by `tx_hash`).
 - **Storage TTL:** Persistent links and receipts extend TTL to ~180 days on write (`3,110,400` ledgers); mainnet production would add a `RestoreFootprint` UI helper for dormant entries older than 6 months.
