@@ -21,8 +21,8 @@ Built for **Stellar Hacks: Full Orbit (December 14 to 29, 2026)**.
 
 ### Live Testnet Activity
 
-* **25 payment links** created (`#100001` to `#100025`) and **59 contract events** emitted on Stellar Testnet
-* **32 settled split payments** across **13 creator wallets** and **13 payer wallets**
+* **47 payment links** created (`#100001` to `#100047`) on Stellar Testnet
+* **73 settled split payments** (`8` direct `W...` wallet settlements), with **0 stroops** remaining locked in the contract
 * **1 link cancellation** and **1 direct-deposit refund** verified on-chain
 * Live receipts & activity: [https://orbitpay-stellar.vercel.app/explore](https://orbitpay-stellar.vercel.app/explore)
 * User guide, Dual-Rail trust diagram, cost benchmark & roadmap: [https://orbitpay-stellar.vercel.app/how-it-works](https://orbitpay-stellar.vercel.app/how-it-works)
